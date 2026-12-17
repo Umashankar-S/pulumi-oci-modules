@@ -87,6 +87,8 @@ Choose the backend and initialize or select the stack before configuring OCI.
 
 ### Use a shared OCI Object Storage backend
 
+For a complete manual OKE deployment with an existing bucket, see the [OKE Object Storage runbook](oke/object-storage-runbook.md).
+
 Use an existing private bucket. Configure an AWS SDK credentials profile (for example, `oci-pulumi-state`) with your OCI Customer Secret Key's access key and secret. Use the bucket's OCI region and Object Storage namespace in the backend URL. Provide the stack's passphrase with `PULUMI_CONFIG_PASSPHRASE_FILE` if you want to skip the interactive prompt. [OCI S3-compatible access](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/s3compatibleapi.htm) · [Pulumi self-managed backends](https://www.pulumi.com/docs/iac/operations/stack-management/using-a-diy-backend/)
 
 ```sh

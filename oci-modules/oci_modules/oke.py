@@ -221,8 +221,9 @@ class Oke(pulumi.ComponentResource):
         opts: pulumi.ResourceOptions | None = None,
     ):
         cluster_compartment = config.cluster_compartment_id or compartment_id
-        if not cluster_compartment:
-            raise ValueError("cluster_compartment_id: specify a compartment OCID or supply the stack default")
+        if not cluster_compartment or not cluster_compartment.startswith(("ocid1.compartment.", "ocid1.tenancy.")):
+            raise ValueError("cluster_compartment_id: set a valid OCI compartment or tenancy OCID here or in the "
+                             "Pulumi stack's compartmentId setting")
         network_compartment = config.network_compartment_id or (
             config.network.vcn.compartment_id if config.network.vcn else None
         ) or compartment_id or cluster_compartment
@@ -240,6 +241,9 @@ class Oke(pulumi.ComponentResource):
         invoke = pulumi.InvokeOptions(parent=self)
         versions = ce.get_cluster_option(cluster_option_id="all", compartment_id=cluster_compartment,
                                          should_list_all_patch_versions=True, opts=invoke).kubernetes_versions
+        if not versions:
+            raise ValueError("kubernetes_version: OCI returned no OKE versions for the configured compartment and "
+                             "region. Verify the OCI region, compartment OCID, and provider permissions.")
         if config.kubernetes_version not in versions:
             raise ValueError(f"kubernetes_version: {config.kubernetes_version} is unavailable in the selected region")
         _check_addons(config, invoke)

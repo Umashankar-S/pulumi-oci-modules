@@ -3,8 +3,10 @@
 from base64 import b64decode
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import json
 import unittest
+from unittest.mock import patch
 
 import pulumi
 from pulumi.runtime import set_mocks
@@ -151,6 +153,19 @@ class OkeResourceTests(unittest.TestCase):
     def test_rejects_group_from_another_vcn(self):
         with self.assertRaisesRegex(ValueError, "belongs to VCN"):
             validate_nsg_vcn(WORKER_GROUP, "ocid1.vcn.oc1.iad.different", "network.nsg_ids.workers", None)
+
+    def test_rejects_compartment_placeholder_before_version_lookup(self):
+        config = load_oke_config(EXAMPLES / "flannel.yaml")
+        with patch("oci_modules.oke.ce.get_cluster_option") as get_cluster_option:
+            with self.assertRaisesRegex(ValueError, "Pulumi stack's compartmentId"):
+                Oke("invalid-compartment", config, compartment_id="<your OKE compartment OCID>")
+            get_cluster_option.assert_not_called()
+
+    def test_reports_missing_oci_version_catalog(self):
+        config = load_oke_config(EXAMPLES / "flannel.yaml")
+        with patch("oci_modules.oke.ce.get_cluster_option", return_value=SimpleNamespace(kubernetes_versions=None)):
+            with self.assertRaisesRegex(ValueError, "OCI returned no OKE versions"):
+                Oke("missing-catalog", config, compartment_id=COMPARTMENT)
 
     @pulumi.runtime.test
     def test_flannel_uses_private_roles_and_custom_cloud_init(self):
