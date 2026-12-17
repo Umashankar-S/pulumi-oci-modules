@@ -1,0 +1,3 @@
+name: oci-compute-example
+description: Standalone OCI Compute component examples using an existing subnet
+runtime: python

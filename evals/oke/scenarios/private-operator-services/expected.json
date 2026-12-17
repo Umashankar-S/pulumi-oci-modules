@@ -1,0 +1,12 @@
+{
+  "cluster_name": "private-operator-services-eval",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "kubernetes_version": "v1.36.1",
+  "tier": "BASIC_CLUSTER",
+  "cni": "FLANNEL_OVERLAY",
+  "api_client_cidrs": [
+    "10.70.0.10/32"
+  ],
+  "verify_private_workers": true,
+  "public_client_cidr": "203.0.113.10/32"
+}

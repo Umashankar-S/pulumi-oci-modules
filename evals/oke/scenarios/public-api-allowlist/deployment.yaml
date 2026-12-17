@@ -1,0 +1,30 @@
+cluster_name: public-api-allowlist-eval
+kubernetes_version: v1.36.1
+cluster_type: BASIC_CLUSTER
+cni: FLANNEL_OVERLAY
+cluster_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+network_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+api:
+  public: true
+  client_cidrs:
+  - 198.51.100.10/32
+network:
+  mode: create
+  vcn:
+    cidrs:
+    - 10.50.0.0/22
+    subnets:
+      api:
+        cidr: 10.50.0.0/24
+        type: public
+      workers:
+        cidr: 10.50.1.0/24
+        type: private
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+iam:
+  mode: existing

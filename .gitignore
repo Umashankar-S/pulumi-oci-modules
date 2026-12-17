@@ -1,0 +1,26 @@
+# Local tooling and build products
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Local Pulumi stack configuration, credentials, and live eval evidence
+.pulumi/
+Pulumi.*.yaml
+*.passphrase
+*.kubeconfig
+/eval_evidence/
+/evals/oke/runs/
+*.local.yaml
+*.local.json
+
+# Existing tenancy-specific deployment inputs
+/oci-modules/example.yaml
+/evals/oke/*-ba1.yaml
+/evals/oke/*-ba1.expected.json
+/evals/oke/fixtures/native-existing-vcn/fixture.yaml
+/evals/oke/fixtures/public-api-clients/clients.yaml

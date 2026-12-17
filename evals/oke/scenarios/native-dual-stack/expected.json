@@ -1,0 +1,11 @@
+{
+  "cluster_name": "native-dual-stack-ba1-eval",
+  "kubernetes_version": "v1.36.1",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-2",
+  "tier": "ENHANCED_CLUSTER",
+  "verify_no_internet_gateway": true,
+  "api_client_cidrs": [
+    "10.70.0.10/32",
+    "fd30:0caf:50:4::10/128"
+  ]
+}

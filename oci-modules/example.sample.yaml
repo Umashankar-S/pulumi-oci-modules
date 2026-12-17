@@ -1,0 +1,21 @@
+vcn:
+  cidrs: [10.50.0.0/16]
+  subnets:
+    app:
+      cidr: 10.50.1.0/24
+    edge:
+      cidr: 10.50.2.0/24
+      type: public
+    worker:
+      cidr: 10.50.3.0/24
+vms:
+  edge:
+    subnet_key: edge
+    shape: VM.Standard.E4.Flex
+    ocpus: 1
+    memory_in_gbs: 8
+    assign_public_ip: true
+    boot_volume_size_in_gbs: 80
+    block_volumes:
+      data:
+        size_in_gbs: 50

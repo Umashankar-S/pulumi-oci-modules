@@ -1,0 +1,3 @@
+name: oci-network-example
+description: Standalone OCI Network component examples
+runtime: python

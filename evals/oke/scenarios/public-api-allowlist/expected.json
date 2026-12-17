@@ -1,0 +1,14 @@
+{
+  "cluster_name": "public-api-allowlist-eval",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "kubernetes_version": "v1.36.1",
+  "tier": "BASIC_CLUSTER",
+  "families": [
+    "IPv4"
+  ],
+  "cni": "FLANNEL_OVERLAY",
+  "api_client_cidrs": [
+    "198.51.100.10/32"
+  ],
+  "verify_private_workers": true
+}

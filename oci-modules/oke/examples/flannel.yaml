@@ -1,0 +1,26 @@
+cluster_name: flannel-dev
+kubernetes_version: v1.34.10
+cni: FLANNEL_OVERLAY
+api:
+  client_cidrs: [10.10.20.0/24]
+network:
+  mode: create
+  vcn:
+    cidrs: [10.50.0.0/16]
+internal_lb:
+  listeners:
+    app:
+      port: 80
+      client_cidrs: [10.10.20.0/24]
+public_lb:
+  listeners:
+    app:
+      port: 80
+      client_cidrs: [203.0.113.0/24]
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+    cloud_init_path: worker-cloud-init.sh

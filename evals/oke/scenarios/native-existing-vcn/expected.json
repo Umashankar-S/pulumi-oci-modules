@@ -1,0 +1,18 @@
+{
+  "cluster_name": "native-existing-ba1-eval",
+  "kubernetes_version": "v1.36.1",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "network_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-2",
+  "existing_vcn_id": "ocid1.vcn.oc1.iad.replace-with-vcn-3",
+  "existing_subnet_ids": {
+    "api": "ocid1.subnet.oc1.iad.replace-with-subnet-4",
+    "pods": "ocid1.subnet.oc1.iad.replace-with-subnet-5",
+    "workers": "ocid1.subnet.oc1.iad.replace-with-subnet-6"
+  },
+  "reused_nsg_ids": {
+    "api": "ocid1.networksecuritygroup.oc1.iad.replace-with-networksecuritygroup-7"
+  },
+  "api_client_cidrs": [
+    "10.70.0.10/32"
+  ]
+}

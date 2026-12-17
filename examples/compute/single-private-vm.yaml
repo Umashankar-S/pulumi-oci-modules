@@ -1,0 +1,6 @@
+vms:
+  app:
+    subnet_key: existing
+    shape: VM.Standard.E4.Flex
+    ocpus: 1
+    memory_in_gbs: 8

@@ -1,0 +1,6 @@
+name: oke-eval-dual-stack-probe
+description: Private dual-stack validation hosts for the OKE acceptance eval
+runtime:
+  name: python
+  options:
+    virtualenv: ../../../../oci-modules/venv

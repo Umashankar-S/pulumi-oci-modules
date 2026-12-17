@@ -1,0 +1,4 @@
+pulumi>=3.200,<4
+pulumi-oci==5.10.0
+pydantic>=2.10,<3
+PyYAML>=6,<7

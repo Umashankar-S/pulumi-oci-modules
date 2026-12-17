@@ -1,0 +1,6 @@
+name: oci-reusable-modules
+description: OCI networking, compute, and Kubernetes Engine using reusable Python components
+runtime:
+  name: python
+  options:
+    virtualenv: venv

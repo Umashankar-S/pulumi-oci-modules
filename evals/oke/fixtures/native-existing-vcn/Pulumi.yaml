@@ -1,0 +1,6 @@
+name: oke-eval-existing-network
+description: Dedicated pre-existing network fixture for the cross-compartment OKE eval
+runtime:
+  name: python
+  options:
+    virtualenv: ../../../../oci-modules/venv

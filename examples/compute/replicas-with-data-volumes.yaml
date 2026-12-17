@@ -1,0 +1,14 @@
+vms:
+  worker:
+    subnet_key: existing
+    count: 2
+    shape: VM.Standard.E4.Flex
+    ocpus: 1
+    memory_in_gbs: 8
+    boot_volume_size_in_gbs: 50
+    block_volumes:
+      data:
+        size_in_gbs: 50
+        attachment_type: paravirtualized
+    freeform_tags:
+      purpose: compute-example

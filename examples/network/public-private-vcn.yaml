@@ -1,0 +1,19 @@
+vcn:
+  display_name: public-private-vcn
+  cidrs: [10.60.0.0/16]
+  route_tables:
+    app-egress:
+      rules:
+        - {destination: osn, destination_type: SERVICE_CIDR_BLOCK, target: service}
+        - {destination: 0.0.0.0/0, target: nat}
+  subnets:
+    edge:
+      cidr: 10.60.1.0/24
+      type: public
+    app:
+      cidr: 10.60.2.0/24
+      route_table_key: app-egress
+      egress_rules:
+        - protocol: "6"
+          destination: 0.0.0.0/0
+          destination_ports: {min: 443, max: 443}

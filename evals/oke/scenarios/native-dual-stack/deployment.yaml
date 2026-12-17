@@ -1,0 +1,70 @@
+cluster_name: native-dual-stack-ba1-eval
+kubernetes_version: v1.36.1
+cni: OCI_VCN_IP_NATIVE
+cluster_type: ENHANCED_CLUSTER
+ip_families:
+- IPv4
+- IPv6
+api:
+  public: false
+  client_cidrs:
+  - 10.70.0.10/32
+  - fd30:0caf:50:4::10/128
+worker_internet_egress: true
+network:
+  mode: create
+  vcn:
+    cidrs:
+    - 10.50.0.0/16
+    ipv6_private_cidrs:
+    - fd30:0caf:50::/56
+    gateways:
+      nat:
+        enabled: true
+      drg:
+        mode: attach
+        existing_drg_id: ocid1.drg.oc1.iad.replace-with-drg-1
+    security_lists:
+      probe-baseline: {}
+    subnets:
+      api:
+        cidr: 10.50.0.0/24
+        type: public
+        ipv6_cidr: fd30:0caf:50:1::/64
+        route_rules:
+        - destination: 10.70.0.10/32
+          target: drg
+      workers:
+        cidr: 10.50.1.0/24
+        type: public
+        ipv6_cidr: fd30:0caf:50:2::/64
+        default_routes: false
+        route_rules:
+        - destination: osn
+          destination_type: SERVICE_CIDR_BLOCK
+          target: service
+        - destination: 0.0.0.0/0
+          target: nat
+      pods:
+        cidr: 10.50.16.0/20
+        type: public
+        ipv6_cidr: fd30:0caf:50:3::/64
+      probe:
+        cidr: 10.50.4.0/24
+        type: private
+        ipv6_cidr: fd30:0caf:50:4::/64
+        default_routes: false
+        route_rules:
+        - destination: 10.70.0.10/32
+          target: drg
+        security_list_keys:
+        - probe-baseline
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+    max_pods_per_node: 15
+iam:
+  mode: managed

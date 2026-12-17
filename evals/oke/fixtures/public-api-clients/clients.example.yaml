@@ -1,0 +1,25 @@
+vcn:
+  cidrs: [10.50.4.0/24]
+  gateways:
+    drg:
+      mode: attach
+      existing_drg_id: ocid1.drg.oc1.iad.replace-with-drg-1
+  security_lists:
+    client-baseline: {}
+  subnets:
+    clients:
+      cidr: 10.50.4.0/24
+      type: public
+      security_list_keys: [client-baseline]
+      route_rules:
+        - {destination: 10.70.0.10/32, target: drg}
+vms:
+  approved: &client
+    subnet_key: clients
+    shape: VM.Standard.E4.Flex
+    ocpus: 1
+    memory_in_gbs: 8
+    operating_system: Oracle Linux
+    operating_system_version: "9"
+    assign_public_ip: true
+  denied: *client

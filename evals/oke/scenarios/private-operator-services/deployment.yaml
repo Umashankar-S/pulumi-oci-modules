@@ -1,0 +1,76 @@
+cluster_name: private-operator-services-eval
+kubernetes_version: v1.36.1
+cluster_type: BASIC_CLUSTER
+cni: FLANNEL_OVERLAY
+worker_internet_egress: true
+cluster_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+network_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+api:
+  public: false
+  client_cidrs:
+  - 10.70.0.10/32
+network:
+  mode: create
+  vcn:
+    cidrs:
+    - 10.50.0.0/16
+    gateways:
+      drg:
+        mode: attach
+        existing_drg_id: ocid1.drg.oc1.iad.replace-with-drg-2
+    subnets:
+      api:
+        cidr: 10.50.0.0/24
+        type: private
+        route_rules:
+        - destination: 10.70.0.10/32
+          target: drg
+      workers:
+        cidr: 10.50.1.0/24
+        type: private
+      internal_lb:
+        cidr: 10.50.2.0/24
+        type: private
+      public_lb:
+        cidr: 10.50.3.0/24
+        type: public
+      operator:
+        cidr: 10.50.4.0/24
+        type: private
+        route_rules:
+        - destination: 10.70.0.10/32
+          target: drg
+        egress_rules:
+        - destination: 10.50.2.0/24
+          protocol: '6'
+          destination_ports:
+            min: 80
+            max: 80
+          description: Operator HTTP probe to private load balancer subnet
+iam:
+  mode: managed
+  policy_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+operator:
+  ssh_client_cidrs:
+  - 10.70.0.10/32
+  shape: VM.Standard.E4.Flex
+  ocpus: 1
+  memory_in_gbs: 8
+internal_lb:
+  listeners:
+    http:
+      port: 80
+      client_cidrs:
+      - 10.50.4.0/24
+public_lb:
+  listeners:
+    http:
+      port: 80
+      client_cidrs:
+      - 203.0.113.10/32

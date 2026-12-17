@@ -1,0 +1,16 @@
+cluster_name: flannel-private-ipv4-eval
+kubernetes_version: v1.36.1
+cni: FLANNEL_OVERLAY
+api:
+  client_cidrs:
+  - 10.70.0.10/32
+network:
+  mode: create
+  vcn:
+    cidrs:
+    - 10.50.0.0/16
+node_pools:
+  system:
+    size: 1
+    ocpus: 2
+    memory_in_gbs: 16

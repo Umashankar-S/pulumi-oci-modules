@@ -1,0 +1,17 @@
+{
+  "cluster_name": "enhanced-addons-autoscale-eval",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "network_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "iam_policy_compartment_id": "ocid1.compartment.oc1..replace-with-compartment-1",
+  "kubernetes_version": "v1.36.1",
+  "tier": "ENHANCED_CLUSTER",
+  "families": [
+    "IPv4"
+  ],
+  "cni": "FLANNEL_OVERLAY",
+  "public_api": false,
+  "api_client_cidrs": [
+    "10.70.0.10/32"
+  ],
+  "verify_private_workers": true
+}

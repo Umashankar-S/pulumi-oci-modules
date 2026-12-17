@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulumi-oci-modules"
+version = "0.1.0"
+description = "Reusable Pulumi Python components for OCI Network, Compute, and OKE"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools]
+packages = ["oci_modules"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

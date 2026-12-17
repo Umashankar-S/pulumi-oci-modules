@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oke-eval-dual-stack
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: http
+  namespace: oke-eval-dual-stack
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: eval-http}
+  template:
+    metadata:
+      labels: {app: eval-http}
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python:3.12-alpine
+          command: [python, -m, http.server, "8080", --bind, "::"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: http
+  namespace: oke-eval-dual-stack
+spec:
+  ipFamilyPolicy: RequireDualStack
+  ipFamilies: [IPv4, IPv6]
+  selector: {app: eval-http}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: oke-eval-dual-stack
+spec:
+  containers:
+    - name: client
+      image: docker.io/library/python:3.12-alpine
+      command: [python, -c, "import time; time.sleep(1800)"]
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {cpu: 200m, memory: 128Mi}

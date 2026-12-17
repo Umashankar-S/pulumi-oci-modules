@@ -1,0 +1,12 @@
+ssh_source: 10.25.0.242/32
+api_ipv4_subnet: 10.50.0.0/24
+api_ipv6_subnet: "fd30:0caf:50:1::/64"
+approved_ipv6: "fd30:0caf:50:4::10"
+denied_ipv6: "fd30:0caf:50:4::11"
+vm:
+  shape: VM.Standard.E4.Flex
+  ocpus: 1
+  memory_in_gbs: 8
+  operating_system: Oracle Linux
+  operating_system_version: "9"
+  assign_public_ip: false

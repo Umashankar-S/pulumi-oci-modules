@@ -1,0 +1,14 @@
+vcn:
+  display_name: private-vcn
+  dns_label: privatevcn
+  cidrs: [10.50.0.0/16]
+  gateways:
+    internet: {enabled: false}
+    nat: {enabled: false}
+  subnets:
+    app:
+      cidr: 10.50.1.0/24
+      dns_label: app
+    data:
+      cidr: 10.50.2.0/24
+      dns_label: data

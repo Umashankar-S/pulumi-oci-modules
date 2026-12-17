@@ -1,0 +1,53 @@
+cluster_name: enhanced-addons-autoscale-eval
+kubernetes_version: v1.36.1
+cluster_type: ENHANCED_CLUSTER
+cni: FLANNEL_OVERLAY
+worker_internet_egress: true
+cluster_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+network_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+api:
+  public: false
+  client_cidrs:
+  - 10.70.0.10/32
+network:
+  mode: create
+  vcn:
+    cidrs:
+    - 10.50.0.0/22
+    gateways:
+      drg:
+        mode: attach
+        existing_drg_id: ocid1.drg.oc1.iad.replace-with-drg-2
+    subnets:
+      api:
+        cidr: 10.50.0.0/24
+        type: private
+        route_rules:
+        - destination: 10.70.0.10/32
+          target: drg
+      workers:
+        cidr: 10.50.1.0/24
+        type: private
+iam:
+  mode: managed
+  policy_compartment_id: ocid1.compartment.oc1..replace-with-compartment-1
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+  workloads:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+    labels:
+      oke-eval-pool: workloads
+    autoscale:
+      min_size: 1
+      max_size: 2
+addons:
+  CertManager: {}
+  KubernetesMetricsServer: {}
+  ClusterAutoscaler: {}

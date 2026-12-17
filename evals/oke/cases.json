@@ -1,0 +1,116 @@
+{
+  "flannel-private-ipv4": {
+    "description": "Verify a Basic Flannel cluster on a new IPv4 VCN, private API and worker placement, and managed worker readiness.",
+    "tier": "BASIC_CLUSTER",
+    "cni": "FLANNEL_OVERLAY",
+    "families": [
+      "IPv4"
+    ],
+    "public_api": false,
+    "required_roles": [
+      "api",
+      "workers"
+    ],
+    "manual": {
+      "worker-cloud-init": "When verify_cloud_init is true, show the configured marker from a fresh worker and show that worker Ready in Kubernetes."
+    },
+    "deployment_input": "scenarios/flannel-private-ipv4/deployment.yaml",
+    "expected_input": "scenarios/flannel-private-ipv4/expected.json"
+  },
+  "native-existing-vcn": {
+    "description": "Verify VCN-native IPv4 across network and cluster compartments, reuse supplied resources, and create the missing role NSGs.",
+    "cni": "OCI_VCN_IP_NATIVE",
+    "families": [
+      "IPv4"
+    ],
+    "public_api": false,
+    "required_roles": [
+      "api",
+      "workers",
+      "pods"
+    ],
+    "manual": {
+      "cross-compartment-iam": "Show the effective VCN-native runtime grants for the cluster and network compartments, with policy scope and cluster principal."
+    },
+    "deployment_input": "scenarios/native-existing-vcn/deployment.yaml",
+    "expected_input": "scenarios/native-existing-vcn/expected.json"
+  },
+  "native-dual-stack": {
+    "description": "Verify dual-stack VCN-native subnet placement, private API access, and workload connectivity on both address families.",
+    "cni": "OCI_VCN_IP_NATIVE",
+    "families": [
+      "IPv4",
+      "IPv6"
+    ],
+    "public_api": false,
+    "required_roles": [
+      "api",
+      "workers",
+      "pods"
+    ],
+    "manual": {
+      "ipv6-approved-api": "Show authenticated IPv6 API access from an approved dual-stack probe with the source IP recorded.",
+      "ipv4-denied-api": "Show blocked TCP 6443 from an unapproved IPv4 source with an independently verified route to the private network.",
+      "ipv6-denied-api": "Show blocked TCP 6443 from an unapproved IPv6 source with an independently verified route to the private network.",
+      "dual-stack-workload": "Show pod and Service addresses for both families and successful requests over IPv4 and IPv6."
+    },
+    "deployment_input": "scenarios/native-dual-stack/deployment.yaml",
+    "expected_input": "scenarios/native-dual-stack/expected.json"
+  },
+  "public-api-allowlist": {
+    "description": "Verify a public Kubernetes API with explicitly allowed clients and a denied path from another known-routable client.",
+    "public_api": true,
+    "required_roles": [
+      "api",
+      "workers"
+    ],
+    "manual": {
+      "public-denied-api": "From a verified public source outside the configured CIDRs, show blocked TCP 6443. Any HTTP response means the path was open."
+    },
+    "deployment_input": "scenarios/public-api-allowlist/deployment.yaml",
+    "expected_input": "scenarios/public-api-allowlist/expected.json"
+  },
+  "enhanced-addons-autoscale": {
+    "description": "Verify the three Enhanced add-ons and observe scaling of the intended pool while the fixed pool stays at its configured size.",
+    "tier": "ENHANCED_CLUSTER",
+    "public_api": false,
+    "required_roles": [
+      "api",
+      "workers"
+    ],
+    "addons": [
+      "CertManager",
+      "KubernetesMetricsServer",
+      "ClusterAutoscaler"
+    ],
+    "manual": {
+      "autoscaler-response": "Provide baseline and scaled OCI pool sizes, target pool bounds, unchanged fixed-pool size, and then remove the test workload.",
+      "autoscaler-drift": "After the autoscaler changes size, attach Pulumi preview output showing no size reset for the autoscaled pool."
+    },
+    "deployment_input": "scenarios/enhanced-addons-autoscale/deployment.yaml",
+    "expected_input": "scenarios/enhanced-addons-autoscale/expected.json"
+  },
+  "private-operator-services": {
+    "description": "Verify a private operator and independent workload exposure through internal and public OCI load balancers.",
+    "public_api": false,
+    "required_roles": [
+      "api",
+      "workers",
+      "operator",
+      "internal_lb",
+      "public_lb"
+    ],
+    "manual": {
+      "operator-api": "From a Managed SSH session or other approved access to the operator, show its private source and a successful authenticated Kubernetes API request.",
+      "internal-service": "Show OCI subnet and NSG attachment, healthy backends, and a successful request from an approved private client.",
+      "public-service": "Show OCI subnet and NSG attachment, healthy backends, and a successful request from an approved public client."
+    },
+    "deployment_input": "scenarios/private-operator-services/deployment.yaml",
+    "expected_input": "scenarios/private-operator-services/expected.json"
+  },
+  "object-storage-state": {
+    "description": "Deploy a private OKE cluster using an existing OCI Object Storage bucket for Pulumi state.",
+    "runner": "fixtures/object-storage-state/run.py",
+    "deployment_input": "fixtures/object-storage-state/deployment-input.yaml"
+  }
+}

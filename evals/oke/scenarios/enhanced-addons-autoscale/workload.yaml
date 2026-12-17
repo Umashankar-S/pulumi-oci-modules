@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oke-eval-autoscale
+  namespace: oke-eval-autoscale
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: oke-eval-autoscale
+  template:
+    metadata:
+      labels:
+        app: oke-eval-autoscale
+    spec:
+      nodeSelector:
+        oke-eval-pool: workloads
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: oke-eval-autoscale
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi

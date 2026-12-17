@@ -1,0 +1,6 @@
+name: oke-eval-public-api-clients
+description: Two eval-owned source addresses for the public API allowlist test
+runtime:
+  name: python
+  options:
+    virtualenv: ../../../../oci-modules/venv
