@@ -187,9 +187,16 @@ def _node_pool_options(config, pool, info, subnet_ids, nsg_ids):
             cni_type=config.cni, max_pods_per_node=info.max_pods,
             pod_subnet_ids=[subnet_ids["pods"]], pod_nsg_ids=[nsg_ids["pods"]],
         )
+    preemptible = None
+    if pool.preemptible is not None:
+        action = ce.NodePoolNodeConfigDetailsPlacementConfigPreemptibleNodeConfigPreemptionActionArgs(
+            type="TERMINATE", is_preserve_boot_volume=pool.preemptible.preserve_boot_volume,
+        )
+        preemptible = ce.NodePoolNodeConfigDetailsPlacementConfigPreemptibleNodeConfigArgs(preemption_action=action)
     return ce.NodePoolNodeConfigDetailsArgs(
         placement_configs=[ce.NodePoolNodeConfigDetailsPlacementConfigArgs(
             availability_domain=domain, subnet_id=subnet_ids[pool.worker_subnet],
+            preemptible_node_config=preemptible,
         ) for domain in info.domains],
         size=pool.size, nsg_ids=[nsg_ids["workers"]], node_pool_pod_network_option_details=pod_network,
         defined_tags=pool.defined_tags if pool.defined_tags is not None else config.defined_tags,

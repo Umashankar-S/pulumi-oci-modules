@@ -111,6 +111,6 @@
   "object-storage-state": {
     "description": "Deploy a private OKE cluster using an existing OCI Object Storage bucket for Pulumi state.",
     "runner": "fixtures/object-storage-state/run.py",
-    "deployment_input": "fixtures/object-storage-state/deployment-input.yaml"
+    "deployment_input": "../../examples/oke/object-storage.yaml"
   }
 }

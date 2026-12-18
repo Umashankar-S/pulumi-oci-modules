@@ -6,7 +6,7 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from .config import ConfigModel, Key, NonEmpty, Tags, VcnConfig, ipv4_cidr, network_cidr, read_config
+from .config import ConfigModel, Key, NonEmpty, PreemptibleConfig, Tags, VcnConfig, ipv4_cidr, network_cidr, read_config
 
 VcnNative = "OCI_VCN_IP_NATIVE"
 Flannel = "FLANNEL_OVERLAY"
@@ -66,6 +66,7 @@ class AutoscaleConfig(ConfigModel):
 class ManagedPoolConfig(Tags):
     size: int = Field(default=1, ge=0)
     shape: NonEmpty = "VM.Standard.E4.Flex"
+    preemptible: PreemptibleConfig | None = None
     ocpus: float | None = Field(default=None, gt=0)
     memory_in_gbs: float | None = Field(default=None, gt=0)
     worker_subnet: Key = "workers"

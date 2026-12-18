@@ -165,6 +165,15 @@ class VmGroup(pulumi.ComponentResource):
                 image_catalog[profile] = next((image.id for image in images if not image.compartment_id), None)
             missing_image = (f"{path}: no compatible {config.operating_system} "
                              f"{config.operating_system_version} platform image for {config.shape}")
+            preemptible = None
+            replace_on_changes = ["sourceDetails.sourceId", "preemptibleInstanceConfig"]
+            if config.preemptible is not None:
+                preemptible = core.InstancePreemptibleInstanceConfigArgs(
+                    preemption_action=core.InstancePreemptibleInstanceConfigPreemptionActionArgs(
+                        type="TERMINATE", preserve_boot_volume=config.preemptible.preserve_boot_volume,
+                    ),
+                )
+                replace_on_changes.extend(["shape", "shapeConfig"])
             replicas = {}
             for replica in range(1, config.count + 1):
                 instance_name = f"{name}-{key}-{replica}"
@@ -180,6 +189,7 @@ class VmGroup(pulumi.ComponentResource):
                     instance_name, display_name=instance_name, compartment_id=compartment,
                     availability_domain=placement.availability_domain, shape=config.shape,
                     shape_config=placement.shape_config, source_details=image_source,
+                    preemptible_instance_config=preemptible,
                     create_vnic_details=core.InstanceCreateVnicDetailsArgs(
                         subnet_id=subnet_id, assign_public_ip="true" if config.assign_public_ip else "false",
                         nsg_ids=attached_nsgs or None,
@@ -188,7 +198,7 @@ class VmGroup(pulumi.ComponentResource):
                     instance_options=core.InstanceInstanceOptionsArgs(are_legacy_imds_endpoints_disabled=True),
                     is_pv_encryption_in_transit_enabled=True if config.shape == _DEFAULT_SHAPE else None,
                     opts=pulumi.ResourceOptions.merge(child, pulumi.ResourceOptions(
-                        replace_on_changes=["sourceDetails.sourceId"],
+                        replace_on_changes=replace_on_changes,
                     )),
                 )
                 replica_outputs = {

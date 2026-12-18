@@ -41,6 +41,8 @@
 | `iam.self_managed_nodes` | object | None | An Enhanced cluster can grant join access to external workers. Supply an existing `dynamic_group` or `instance_ids` for a dedicated managed group. |
 | `defined_tags`, `freeform_tags` | map of strings each | None | OCI cluster tags. |
 
+**Subnet defaults in create mode.** The module derives omitted standard role subnet IPv4 CIDRs from the first VCN CIDR when its prefix length is `/19` or shorter. For Flannel with the default private API, the generated `api` and `workers` subnets are private. Setting `internal_lb` or `public_lb` adds the corresponding load balancer subnet. Flannel pods use an overlay. Set `network.vcn.subnets.<role>.cidr` to choose a range explicitly. Supply an explicit CIDR for a custom worker subnet key or when the first VCN CIDR has a longer prefix. See the [Flannel subnet layout](../examples/oke/README.md#flannel-subnet-layout).
+
 Existing subnet role keys include `api`, each pool's `worker_subnet`, and `pods` for VCN-native networking. Supply `operator`, `internal_lb`, and `public_lb` when their features are enabled. Role names for reused NSGs follow the corresponding OKE groups.
 
 ### Managed node pool inputs
@@ -48,6 +50,7 @@ Existing subnet role keys include `api`, each pool's `worker_subnet`, and `pods`
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size`, `shape` | integer ≥ 0, string | 1, `VM.Standard.E4.Flex` | Initial node count and OCI worker shape. |
+| `preemptible` | object | None (on-demand) | Set to `{}` to request preemptible capacity in every placement of this pool. Optional `preserve_boot_volume` defaults to false. Select a supported worker shape. |
 | `ocpus`, `memory_in_gbs` | positive number each | Shape-dependent | Flex shape sizing. |
 | `worker_subnet` | string | `workers` | Role key for the worker subnet. |
 | `availability_domains` | list of strings | Empty (automatic) | OCI worker placement domains. |
@@ -58,6 +61,8 @@ Existing subnet role keys include `api`, each pool's `worker_subnet`, and `pods`
 | `cloud_init`, `cloud_init_path` | string each | None | Choose inline cloud-init or a script path relative to the input file. |
 | `autoscale` | object | None | Requires `min_size` and `max_size`, the Cluster Autoscaler add-on, and a fixed-size pool with at least one worker. |
 | `defined_tags`, `freeform_tags` | map of strings each | None | OCI node pool tags. |
+
+A node pool capacity change applies to new nodes as they are provisioned. Keep a separate on-demand pool for system workloads and use the [preemptible Flannel example](../examples/oke/flannel-preemptible.yaml) for the batch pool pattern. [OCI preemptible worker nodes](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengusingpreemptiblecapacity.htm)
 
 ## Outputs
 
@@ -72,3 +77,38 @@ Existing subnet role keys include `api`, each pool's `worker_subnet`, and `pods`
 | `iam_statements` | Cluster runtime policy statements. The example stack exports this value as `oke.required_iam_statements`. |
 
 See [OKE examples](../examples/oke/) and [seven acceptance scenarios](../evals/oke/).
+
+## Topology
+
+| Pod networking | API and worker subnets | Pod subnet | VCN ownership |
+| --- | --- | --- | --- |
+| Flannel IPv4 | Private by default. Set `api.public: true` with an explicit client allowlist for a public API. | Flannel overlay | New or existing |
+| VCN-native IPv4 | Private by default. The API can use an allowlisted public endpoint. | Private regional pod subnet | New or existing |
+| VCN-native dual stack | Public dual-stack API and worker subnets. The API endpoint defaults to private access. | Public regional dual-stack pod subnet | New or existing |
+
+`internal_lb` adds a private load balancer subnet role, and `public_lb` adds a public one. In a dual-stack cluster, use the internal role for IPv4-only load balancers and a dual-stack public subnet for dual-stack load balancers. `operator` adds a private administration VM and subnet role. With `network.mode: existing`, supply the VCN and required subnet OCIDs. You can also supply role NSGs to reuse. See the [OKE network and IAM guide](../oci-modules/README.md#deploy-oke-v1).
+
+## Worker modes
+
+| Mode | Configuration | Use |
+| --- | --- | --- |
+| Managed, on demand | Named entry under `node_pools` with `size` and `shape` | General workloads and the system pool. |
+| Managed, preemptible | Set `node_pools.<pool>.preemptible` and choose a supported shape. | A separate pool for interruption-tolerant workloads. |
+| Managed, autoscaled | Set `node_pools.<pool>.autoscale` and enable `addons.ClusterAutoscaler` on an Enhanced cluster. Keep a fixed pool with at least one worker. | Workloads whose node demand changes. |
+| External self-managed workers | Set `iam.self_managed_nodes` on an Enhanced cluster to configure join permissions. Provision the workers separately. | Joining workers managed outside this module. |
+
+See all [managed node pool inputs](#managed-node-pool-inputs), including availability domains, image selection, SSH keys, boot volumes, labels, and cloud-init.
+
+## Extensions and add-ons
+
+On Enhanced clusters, `addons` accepts OCI-managed add-ons that are available for the selected Kubernetes version and region. The existing-VCN example exercises these add-ons.
+
+| Add-on key | Purpose | Requirements |
+| --- | --- | --- |
+| `CertManager` | Manages Kubernetes certificates. | Enhanced cluster. |
+| `KubernetesMetricsServer` | Supplies CPU and memory metrics to the Kubernetes metrics API. | Enable `CertManager` for its TLS dependency. |
+| `ClusterAutoscaler` | Scales selected managed pools within their configured bounds. | Set pool bounds, keep a fixed system pool, and provide the required workload IAM. |
+
+## Key inputs and outputs
+
+Set `kubernetes_version`, `cni`, `network.mode`, and the `node_pools` for the chosen topology. Basic is the default cluster type. Set `cluster_type: ENHANCED_CLUSTER` for managed add-ons. Set approved client CIDRs under `api.client_cidrs`. The stack exports the cluster ID, API endpoints, pool IDs, and role subnet and NSG IDs under `oke`. See the full [inputs](#cluster-configuration-inputs) and [outputs](#outputs).

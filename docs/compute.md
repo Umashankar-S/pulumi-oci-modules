@@ -25,6 +25,7 @@
 | `assign_public_ip` | bool | False | Request a public IPv4 address on a subnet that permits it. |
 | `count` | integer ≥ 1 | 1 | Number of replicas. |
 | `shape` | string | `VM.Standard.E6.Flex` | OCI instance shape. |
+| `preemptible` | object | None (on-demand) | Set to `{}` to request preemptible capacity. Optional `preserve_boot_volume` defaults to false. Select a supported shape. |
 | `ocpus`, `memory_in_gbs` | positive numbers | Shape-dependent | For `VM.Standard.E6.Flex`, the defaults are 1 OCPU and 16 GB. Fixed shapes use their built-in sizing. |
 | `operating_system`, `operating_system_version` | string each | `Oracle Linux`, `"8"` | Platform image selector for new replicas. |
 | `availability_domain` | string | Auto | Uses the subnet placement or the first eligible domain. |
@@ -42,4 +43,27 @@
 | `instances.<group>.<replica>.private_ip`, `public_ip` | Instance IPv4 addresses. The public IP is nullable. |
 | `instances.<group>.<replica>.block_volumes.<key>` | `id` and `attachment_id` for each configured data volume. |
 
+Changing a VM's capacity type requires replacing the instance. Changing the shape or flex sizing of a preemptible VM also requires replacement. [OCI preemptible instance limitations](https://docs.oracle.com/en-us/iaas/Content/Compute/Concepts/preemptible.htm)
+
 See [Compute examples](../examples/compute/) for standalone deployments.
+
+## Topology
+
+| Placement | Network | Access |
+| --- | --- | --- |
+| Existing subnet | The example resolves `subnet_key: existing` from the stack's `subnetId`. | The supplied examples use private IPv4. Use an SSH client with a route and permitted ingress to the subnet. |
+| New VCN and subnet | Declare `vcn` and reference a new subnet by `subnet_key`. | The example uses a private app subnet with Oracle Services Network access. |
+
+The module can also request public IPv4 with `assign_public_ip: true` on a subnet that permits it. Use subnet security rules or `nsg_ids` to control access.
+
+## Instance modes
+
+| Mode | Configuration | Use |
+| --- | --- | --- |
+| On demand | Set `shape` and, for Flex shapes, `ocpus` and `memory_in_gbs` as needed. | Persistent VMs and general workloads. |
+| Preemptible | Set `preemptible` and choose a supported shape. | Interruption-tolerant work. OCI can reclaim the VM. |
+| Replicated | Set `count` on a VM definition. Optional `block_volumes` attach to each replica. | Repeat the same VM configuration across multiple instances. |
+
+## Key inputs and outputs
+
+Supply a subnet reference, a compartment, and an SSH public key for Linux. Choose an OS version and shape available in the target region. The `instances` output is keyed by group and replica and includes instance IDs, IP addresses, and configured volume attachment IDs. See the full [inputs](#configuration-inputs) and [outputs](#outputs).

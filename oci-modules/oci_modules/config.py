@@ -225,6 +225,10 @@ class BlockVolumeConfig(ConfigModel):
     attachment_type: Literal["paravirtualized", "iscsi"] = "paravirtualized"
 
 
+class PreemptibleConfig(ConfigModel):
+    preserve_boot_volume: bool = False
+
+
 class VmConfig(Tags):
     compartment_id: NonEmpty | None = None
     subnet_key: Key | None = None
@@ -233,6 +237,7 @@ class VmConfig(Tags):
     assign_public_ip: bool = False
     count: int = Field(default=1, ge=1)
     shape: NonEmpty = "VM.Standard.E6.Flex"
+    preemptible: PreemptibleConfig | None = None
     ocpus: float | None = Field(default=None, gt=0)
     memory_in_gbs: float | None = Field(default=None, gt=0)
     operating_system: NonEmpty = "Oracle Linux"

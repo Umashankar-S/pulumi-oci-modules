@@ -9,6 +9,9 @@ venv/
 build/
 dist/
 
+# Local module design and development notes
+/development/
+
 # Local Pulumi stack configuration, credentials, and live eval evidence
 .pulumi/
 Pulumi.*.yaml

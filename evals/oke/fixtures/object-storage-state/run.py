@@ -116,7 +116,7 @@ def verify_plan(path, compartment):
 
 def config_inputs(run, args):
     deployment = run.directory / "deployment-input.yaml"
-    shutil.copyfile(FIXTURE / deployment.name, deployment)
+    shutil.copyfile(SUITE / CASE_CATALOG[CASE_ID]["deployment_input"], deployment)
     run.record["deployment_input"] = {
         "filename": deployment.name, "sha256": sha256(deployment.read_bytes()).hexdigest(),
     }

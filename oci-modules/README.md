@@ -1,10 +1,10 @@
 # OCI Network, Compute, and OKE modules
 
-This directory is a separate Pulumi Python project. Use a new stack for this project and run the commands from this directory. The [module requirements](../requirements.md) define the expected behavior. See the [Git install instructions](../README.md#install-from-git) and the [Network](../docs/network.md), [Compute](../docs/compute.md), and [OKE](../docs/oke.md) input/output references.
+This directory is a separate Pulumi Python project. Use a new stack for this project and run the commands from this directory. See the [Git install instructions](../README.md#install-from-git) and the [Network](../docs/network.md), [Compute](../docs/compute.md), and [OKE](../docs/oke.md) input/output references.
 
 ## Deploy OKE v1
 
-Run OKE from this Pulumi project or import `Oke` and `OkeConfig` from `oci_modules` in your own Pulumi Python program. The [OKE v1 requirements](oke/requirements.md) describe the supported scope. A separate stack is useful for managing OKE independently of any existing VCN and VM example resources.
+Run OKE from this Pulumi project or import `Oke` and `OkeConfig` from `oci_modules` in your own Pulumi Python program. Follow the [OKE examples](../examples/oke/README.md) to choose a configuration and deploy it. A separate stack is useful for managing OKE independently of any existing VCN and VM example resources.
 
 | Topology | API and workers | Pods | Workload exposure |
 | --- | --- | --- | --- |
@@ -22,9 +22,9 @@ Provision a new network or supply an existing VCN and role subnet OCIDs. In an e
 
 | Example | What to supply for your environment |
 | --- | --- |
-| [New IPv4 Flannel network](oke/examples/flannel.yaml) | Set your private API and internal listener CIDRs and your public listener CIDRs. The worker pool demonstrates [cloud-init](oke/examples/worker-cloud-init.sh). |
-| [Existing IPv4 VCN-native network](oke/examples/vcn-native-existing.json) | Replace the compartment, VCN and subnet OCIDs, source CIDRs, and IAM policy scope. The Enhanced example enables Certificate Manager, Metrics Server and Cluster Autoscaler. It creates the role NSGs unless you supply `network.nsg_ids`. |
-| [New VCN-native dual-stack network](oke/examples/vcn-native-dual-stack.yaml) | Select non-overlapping IPv4/IPv6 prefixes and reachable administrative source CIDRs. This example uses ULA and private API access. It requires permission to manage the cluster's IPv6 IAM policy or an equivalent pre-provisioned policy. |
+| [New IPv4 Flannel network](../examples/oke/flannel.yaml) | Set your private API and internal listener CIDRs and your public listener CIDRs. The worker pool demonstrates [cloud-init](../examples/oke/worker-cloud-init.sh). |
+| [Existing IPv4 VCN-native network](../examples/oke/vcn-native-existing.json) | Replace the compartment, VCN and subnet OCIDs, source CIDRs, and IAM policy scope. The Enhanced example enables Certificate Manager, Metrics Server and Cluster Autoscaler. It creates the role NSGs unless you supply `network.nsg_ids`. |
+| [New VCN-native dual-stack network](../examples/oke/vcn-native-dual-stack.yaml) | Select non-overlapping IPv4/IPv6 prefixes and reachable administrative source CIDRs. This example uses ULA and private API access. It requires permission to manage the cluster's IPv6 IAM policy or an equivalent pre-provisioned policy. |
 
 YAML and JSON use the same schema. Set `cluster_name` to change the display name in OCI. A managed pool accepts inline `cloud_init` or `cloud_init_path` relative to its configuration file. Preserve Oracle's OKE bootstrap steps in the script. A change applies at first boot of a new worker. To roll out an update, replace workers during a maintenance window or use OKE node cycling on Enhanced clusters. [OCI managed-node cloud-init](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengusingcustomcloudinitscripts.htm) · [Updating managed node pools](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengmodifyingnodepool.htm)
 
@@ -36,7 +36,7 @@ Set up the Python environment and select a Pulumi backend using the steps in [Pr
 pulumi stack init oke-dev
 pulumi config set oci:region '<region>'
 pulumi config set compartmentId '<default-compartment-ocid>'
-pulumi config set okeInputFile oke/examples/flannel.yaml
+pulumi config set okeInputFile ../examples/oke/flannel.yaml
 pulumi preview --diff
 ```
 
@@ -70,24 +70,17 @@ Use `PUBLIC_ENDPOINT` if you enabled public IPv4 access and are connecting from 
 
 ### Expose a Kubernetes Service
 
-Set `internal_lb` or `public_lb` and its listener protocol, port and allowed client CIDRs in the OKE configuration. Substitute the matching role OCIDs from `pulumi stack output oke --json` in the [internal Service example](oke/examples/internal-service.yaml) or [public Service example](oke/examples/public-service.yaml). Match the Service selector and target port to your workload. Both examples use managed VM nodes as backends and `None` for OCI security rule management. For public dual-stack access, use a public dual-stack load balancer subnet with an internet-routable IPv6 prefix and configure allowed IPv6 clients and dual-stack IP families on the Service. [OKE Service annotations and address families](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengconfiguringloadbalancersnetworkloadbalancers-subtopic.htm)
+Set `internal_lb` or `public_lb` and its listener protocol, port and allowed client CIDRs in the OKE configuration. Substitute the matching role OCIDs from `pulumi stack output oke --json` in the [internal Service example](../examples/oke/internal-service.yaml) or [public Service example](../examples/oke/public-service.yaml). Match the Service selector and target port to your workload. Both examples use managed VM nodes as backends and `None` for OCI security rule management. For public dual-stack access, use a public dual-stack load balancer subnet with an internet-routable IPv6 prefix and configure allowed IPv6 clients and dual-stack IP families on the Service. [OKE Service annotations and address families](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengconfiguringloadbalancersnetworkloadbalancers-subtopic.htm)
 
 Use a registry reachable from the worker subnet. For example, use regional OCIR over OSN, or set `worker_internet_egress: true` when workers must pull from a public registry.
 
 ## Preview the example
 
-Set up the Pulumi CLI and OCI authentication using the [prerequisites](../pre-requisties.md). Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered.
-
-```sh
-python3.12 -m venv venv
-venv/bin/python -m pip install -r requirements.txt
-```
-
-Choose the backend and initialize or select the stack before configuring OCI.
+Install the package from the repository root using the [shared prerequisites](../pre-requisties.md). Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered. Choose the backend and initialize or select the stack before configuring OCI.
 
 ### Use a shared OCI Object Storage backend
 
-For a complete manual OKE deployment with an existing bucket, see the [OKE Object Storage runbook](oke/object-storage-runbook.md).
+For an OKE deployment with an existing bucket, see [Store state in OCI Object Storage](../examples/oke/README.md#store-state-in-oci-object-storage).
 
 Use an existing private bucket. Configure an AWS SDK credentials profile (for example, `oci-pulumi-state`) with your OCI Customer Secret Key's access key and secret. Use the bucket's OCI region and Object Storage namespace in the backend URL. Provide the stack's passphrase with `PULUMI_CONFIG_PASSPHRASE_FILE` if you want to skip the interactive prompt. [OCI S3-compatible access](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/s3compatibleapi.htm) · [Pulumi self-managed backends](https://www.pulumi.com/docs/iac/operations/stack-management/using-a-diy-backend/)
 
@@ -177,7 +170,3 @@ compute = VmGroup("compute", inputs.vms, subnet_refs=network.subnets,
 Both components protect their resources by default. Logical keys and replica numbers determine resource identity. Changing tags or reordering entries preserves identities. A VM retains its selected boot image in stack state, so new platform-image releases do not change existing instances. An explicit OS change that selects a different image requires replacement.
 
 Run `pulumi preview --diff` before applying changes. A tag-only edit should show an in-place update. To intentionally replace or remove a protected resource, unprotect the specific Pulumi URN with `pulumi state unprotect '<urn>'` and review the new preview. To intentionally tear down the whole example stack, first set `protectResources` to `false` and apply that protection change by itself. Then run a destroy preview before applying the teardown.
-
-## Local verification
-
-Run `venv/bin/python -m unittest -v` from this directory. The tests use Pulumi mocks and require no OCI credentials.

@@ -56,3 +56,39 @@
 | `drg_attachment_id` | DRG attachment OCID when configured, otherwise `None`. |
 
 See [Network examples](../examples/network/) for standalone deployments.
+
+## Topology
+
+| Topology | Subnets and routing | Use |
+| --- | --- | --- |
+| Private VCN | Private subnets with an optional service gateway and NAT gateway. | Private workloads that need Oracle Services Network or outbound internet access. |
+| Public and private VCN | Public subnets can route through an internet gateway. Private subnets can use NAT and a service gateway. | Public entry points with private application tiers. |
+| Dual-stack VCN | IPv4 plus Oracle-allocated, private, or BYO IPv6 prefixes with per-subnet IPv6 settings. | Workloads that need both address families. See the [OKE dual-stack example](../examples/oke/vcn-native-dual-stack.yaml) for a composed deployment. |
+
+## Gateways and controls
+
+| Capability | Configuration |
+| --- | --- |
+| Internet, NAT, and service gateways | Enable the gateway under `gateways` and use the corresponding route target. |
+| Dynamic Routing Gateway (DRG) | Set `gateways.drg.mode` to `create` or `attach`. Attach mode uses `existing_drg_id`. Define routes for the networks reached through the DRG. |
+| Route tables | Use subnet-generated routes, define shared tables, or supply an existing route table OCID. |
+| Security lists | Use subnet-generated rules, define shared lists, or attach existing security list OCIDs. |
+
+## Key inputs and outputs
+
+Set the compartment, VCN CIDRs, and named subnets. For each subnet, choose its CIDR, visibility, routes, and security lists. The component returns the VCN ID, subnet references, route and security list IDs, and configured gateway IDs. See the full [inputs](#configuration-inputs) and [outputs](#outputs).
+
+## Compose with other modules
+
+```python
+import pulumi
+from oci_modules.network import Vcn, VcnConfig
+
+network = Vcn(
+    "app-network",
+    VcnConfig(subnets={"app": {"cidr": "10.50.1.0/24"}}),
+    compartment_id=pulumi.Config().require("compartmentId"),
+)
+```
+
+Pass `network.subnets` to Compute as `subnet_refs`, or build an `ExistingOkeNetwork` from the VCN ID and the required OKE role subnet IDs. Keep component names and logical keys stable for deployed stacks. [Compute constructor inputs](compute.md#constructor-inputs) · [OKE constructor inputs](oke.md#constructor-inputs)
