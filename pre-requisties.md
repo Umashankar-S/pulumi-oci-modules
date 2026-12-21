@@ -8,21 +8,19 @@ Install the Pulumi CLI, Git, and Python 3.11 or later. These commands use Python
 
 ## 2. Prepare the example project and install the package
 
-Choose one starting point. Both paths end in a directory containing `Pulumi.yaml`, `__main__.py`, and the input files, with a Python environment ready to run that project.
+Choose one starting point. Both paths put you in the directory containing `Pulumi.yaml`, `__main__.py`, and the input files. Then run the shared [install command](#install-the-selected-package).
 
 ### Use a repository checkout
 
-Run from the checkout root. To install from that checkout, leave `MODULE_SOURCE` unset. To use a Git pin or the absolute path to another checkout, set `MODULE_SOURCE` before running the block below. Use the [Git URL format](#start-in-a-new-directory) shown in the next section for a remote package.
+Run from the checkout root. Leave `MODULE_SOURCE` unset to use that checkout, or set it to a pinned Git URL or the absolute path to another checkout.
 
 ```sh
 module=network  # Set to network, compute, or oke.
-[ -x .venv/bin/python ] || python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --force-reinstall "${MODULE_SOURCE:-$PWD/oci-modules}"
+checkout_package="$PWD/oci-modules"
 cd "examples/$module"
 ```
 
-To switch back to the checkout package, run `unset MODULE_SOURCE` and repeat the block from the checkout root. [pip Git dependencies](https://pip.pypa.io/en/stable/topics/vcs-support/#git) · [Local project installs](https://pip.pypa.io/en/stable/topics/local-project-installs/)
+Skip to [Install the selected package](#install-the-selected-package).
 
 ### Start in a new directory
 
@@ -42,18 +40,22 @@ example_source="$(mktemp -d)"
     tar -xkf - --strip-components=2 -C "$PWD"
 )
 ls Pulumi.yaml __main__.py
+export MODULE_SOURCE="git+${repo}@${revision}#subdirectory=oci-modules"
 ```
 
-Verify that `Pulumi.yaml` and `__main__.py` now exist in the current directory. Then install the matching package, reusing your virtual environment if you already created one. [Git archive](https://git-scm.com/docs/git-archive)
+Verify that `Pulumi.yaml` and `__main__.py` now exist in the current directory. [Git archive](https://git-scm.com/docs/git-archive)
+
+### Install the selected package
+
+From the example directory, run this once. If the intended package revision is already installed in your active environment, skip this step and continue to OCI access.
 
 ```sh
 [ -x .venv/bin/python ] || python3.12 -m venv .venv
 source .venv/bin/activate
-export MODULE_SOURCE="git+${repo}@${revision}#subdirectory=oci-modules"
-python -m pip install --force-reinstall "$MODULE_SOURCE"
+python -m pip install --force-reinstall "${MODULE_SOURCE:-$checkout_package}"
 ```
 
-Stay in this directory for the remaining steps.
+The forced reinstall applies your selected source even if both builds have the same Python package version. Stay in this directory for the remaining steps. [pip Git dependencies](https://pip.pypa.io/en/stable/topics/vcs-support/#git) · [Local project installs](https://pip.pypa.io/en/stable/topics/local-project-installs/)
 
 ### Install into your own project
 
