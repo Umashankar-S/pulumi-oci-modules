@@ -12,22 +12,13 @@ Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusab
 
 ## Run an example
 
-Complete the [deployment prerequisites](pre-requisties.md) and activate the Python environment. The examples use the local package by default. Set `MODULE_SOURCE` before installing to use a pinned Git revision. Each example uses local state by default and has an Object Storage URL in its `Pulumi.yaml`. Choose the backend before initializing a stack. [Package installation](pre-requisties.md#2-install-the-package) · [State backends](pre-requisties.md#4-select-a-pulumi-state-backend)
+Follow the [deployment prerequisites](pre-requisties.md) in order to prepare the example project, install the package, choose a backend, initialize the stack, and configure OCI access. If you have no checkout, use the [new-directory setup](pre-requisties.md#start-in-a-new-directory) in step 2.
 
-From the repository root, change to the example folder you want to run. For example:
-
-```sh
-cd examples/compute
-pulumi stack init dev
-pulumi config set oci:region '<oci-region>'
-pulumi config set compartmentId '<compartment-ocid>'
-```
-
-Use a fresh stack when trying a different topology. Set [OCI provider authentication](pre-requisties.md#5-configure-oci-provider-authentication) as needed, then choose one of the input files below.
+Stay in the directory containing `Pulumi.yaml` with the stack selected. Choose an input below and set any module-specific configuration. Use a fresh stack when trying a different topology.
 
 ### Network examples
 
-Run from `examples/network`.
+Run from the Network project directory.
 
 | Input | Deployment |
 | --- | --- |
@@ -40,7 +31,7 @@ pulumi config set inputFile private-vcn.yaml
 
 ### Compute examples
 
-Run from `examples/compute`.
+Run from the Compute project directory.
 
 | Input | Deployment |
 | --- | --- |
@@ -58,7 +49,7 @@ For the existing-subnet examples, also run `pulumi config set subnetId '<existin
 
 ### OKE examples
 
-Run from `examples/oke`.
+Run from the OKE project directory.
 
 | Input | Deployment |
 | --- | --- |

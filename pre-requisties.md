@@ -6,23 +6,54 @@ Use this guide with the [Network, Compute, and OKE examples](README.md#run-an-ex
 
 Install the Pulumi CLI, Git, and Python 3.11 or later. These commands use Python 3.12 and Bash or Zsh. Use the OCI CLI for kubeconfig and OCI resource checks. Have `kubectl` for OKE readiness checks and an SSH client if you plan to connect to Linux instances. [Pulumi CLI installation](https://www.pulumi.com/docs/install/) · [OCI CLI setup](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/cliconcepts.htm)
 
-## 2. Install the package
+## 2. Prepare the example project and install the package
 
-From the repository root, create and activate a shared virtual environment. Leave `MODULE_SOURCE` unset to install from the checkout's `oci-modules` directory.
+Choose one starting point. Both paths end in a directory containing `Pulumi.yaml`, `__main__.py`, and the input files, with a Python environment ready to run that project.
+
+### Use a repository checkout
+
+Run from the checkout root. To install from that checkout, leave `MODULE_SOURCE` unset. To use a Git pin or the absolute path to another checkout, set `MODULE_SOURCE` before running the block below. Use the [Git URL format](#start-in-a-new-directory) shown in the next section for a remote package.
 
 ```sh
-python3.12 -m venv .venv
+module=network  # Set to network, compute, or oke.
+[ -x .venv/bin/python ] || python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --force-reinstall "${MODULE_SOURCE:-$PWD/oci-modules}"
+cd "examples/$module"
 ```
 
-To use the Git package, set `MODULE_SOURCE` before running the install command above. A release tag or full commit SHA pins the version. For a private repository, configure Git authentication through a credential helper or SSH.
+To switch back to the checkout package, run `unset MODULE_SOURCE` and repeat the block from the checkout root. [pip Git dependencies](https://pip.pypa.io/en/stable/topics/vcs-support/#git) · [Local project installs](https://pip.pypa.io/en/stable/topics/local-project-installs/)
+
+### Start in a new directory
+
+Run from the new directory where you want to initialize the stack. This first block fetches the project and input files, which pip does not install. Set `module` to `network`, `compute`, or `oke`. Use the same revision for the files and the package. For a private repository, authenticate to Git before fetching.
 
 ```sh
-export MODULE_SOURCE='git+https://github.com/Umashankar-S/pulumi-oci-modules.git@f3e64b9ea7d95df18ecfe08e0f27b1de848f6ad2#subdirectory=oci-modules'
+repo='https://github.com/Umashankar-S/pulumi-oci-modules.git'
+revision='f9cc1f53342eaed9a21ed4d91947fb577095d1c3'
+module=network
+example_source="$(mktemp -d)"
+
+(
+  set -o pipefail
+  git -C "$example_source" init -q &&
+  git -C "$example_source" fetch -q --depth 1 "$repo" "$revision" &&
+  git -C "$example_source" archive FETCH_HEAD "examples/$module" |
+    tar -xkf - --strip-components=2 -C "$PWD"
+)
+ls Pulumi.yaml __main__.py
 ```
 
-`MODULE_SOURCE` also accepts an absolute local path to a directory containing `pyproject.toml`. Keep the environment active when running any of the three examples. To return to the checkout package, run `unset MODULE_SOURCE` and repeat the install command. [pip Git dependencies](https://pip.pypa.io/en/stable/topics/vcs-support/#git) · [Local project installs](https://pip.pypa.io/en/stable/topics/local-project-installs/)
+Verify that `Pulumi.yaml` and `__main__.py` now exist in the current directory. Then install the matching package, reusing your virtual environment if you already created one. [Git archive](https://git-scm.com/docs/git-archive)
+
+```sh
+[ -x .venv/bin/python ] || python3.12 -m venv .venv
+source .venv/bin/activate
+export MODULE_SOURCE="git+${repo}@${revision}#subdirectory=oci-modules"
+python -m pip install --force-reinstall "$MODULE_SOURCE"
+```
+
+Stay in this directory for the remaining steps.
 
 ### Install into your own project
 
@@ -52,7 +83,7 @@ Choose the backend before initializing a stack and use the same backend for subs
 
 ### Local state
 
-From the chosen example directory, keep `backend.url: file://./.state` and create the local backend directory.
+From the directory containing the example's `Pulumi.yaml`, keep `backend.url: file://./.state` and create the local backend directory. Expect `pulumi whoami --verbose` to report `file://./.state`.
 
 ```sh
 unset PULUMI_BACKEND_URL
@@ -74,7 +105,13 @@ Verify the URL before initializing the stack. Keep the stack passphrase and acce
 
 ## 5. Configure OCI provider authentication
 
-Initialize or select the stack from the chosen example directory first. Select one of these provider authentication methods before previewing. The provider identity is independent of the Object Storage backend credentials. [Pulumi OCI provider settings](https://www.pulumi.com/registry/packages/oci/api-docs/provider/)
+From the directory containing `Pulumi.yaml`, initialize a stack on the backend you selected in step 4. Replace `dev` with your stack name.
+
+```sh
+pulumi stack init dev
+```
+
+For an existing stack, use `pulumi stack select <stack-name>` instead. Once the stack is selected, choose one OCI provider authentication method below. The provider identity is independent of the Object Storage backend credentials. [Pulumi OCI provider settings](https://www.pulumi.com/registry/packages/oci/api-docs/provider/)
 
 ### API signing key
 
@@ -93,4 +130,11 @@ If Pulumi runs on an authorized OCI Compute instance, use its instance principal
 pulumi config set oci:auth InstancePrincipal
 ```
 
-Return to the [example commands](README.md#run-an-example) to set the region, compartment, and input file, then run the preview.
+Then configure the deployment region and compartment on the selected stack:
+
+```sh
+pulumi config set oci:region '<oci-region>'
+pulumi config set compartmentId '<compartment-ocid>'
+```
+
+Return to the [example commands](README.md#run-an-example) to choose the input file, set module-specific values, and run the preview.
