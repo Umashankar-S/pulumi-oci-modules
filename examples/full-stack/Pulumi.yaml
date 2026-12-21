@@ -1,0 +1,7 @@
+name: oci-full-stack-example
+description: Deploy a shared VCN, a private VM, and a private Flannel OKE cluster
+runtime: python
+backend:
+  url: file://./.state
+  # For OCI Object Storage, replace the local URL with the line below.
+  # url: "s3://<bucket>/<unique-prefix>?region=<bucket-region>&endpoint=<namespace>.compat.objectstorage.<bucket-region>.oci.customer-oci.com&s3ForcePathStyle=true"

@@ -2,6 +2,20 @@
 
 `Oke` creates an OCI Kubernetes Engine cluster, managed node pools, and the network or IAM resources selected by the inputs. Import `Oke`, `OkeConfig`, and `ExistingOkeNetwork` from `oci_modules`. See the [deployment guide](deployment.md#deploy-oke-v1) for subnet, routing and IAM prerequisites.
 
+## What gets created
+
+Supply a compartment, a supported Kubernetes version, and at least one named node pool. With other inputs omitted, the module creates a Basic IPv4 VCN-native cluster with a private API endpoint. Each named pool defaults to one on-demand managed worker.
+
+| Area | Default behavior | What you can change |
+| --- | --- | --- |
+| Network | Create a VCN with private `api`, `workers`, and `pods` subnets, route tables, subnet security lists, and a service gateway. | Reuse an existing VCN and subnets, set CIDRs and routes, switch to Flannel, enable VCN-native dual stack, or allowlist a public API. Flannel uses an overlay and has no dedicated pod subnet. |
+| NSGs | Create one NSG each for `api`, `workers`, and `pods` in VCN-native mode. Flannel creates `api` and `workers`. | Set API client and SSH sources, enable internet egress, or supply existing role NSGs and manage their rules. See [NSG rules](#nsg-rules). |
+| Workers | Use an OCI-compatible image and on-demand capacity for each managed pool. | Set pool shape, size, placement, image, SSH keys, labels, and cloud-init. Enable preemptible capacity or autoscaling where supported. |
+| Operator and workload access | Operator and workload load balancer roles are opt-in. | Enable a private operator VM or internal and public load balancer subnets and NSGs. Provision load balancers through Kubernetes Services. |
+| IAM and add-ons | Use existing IAM grants and let OKE manage its essential add-ons. | Set managed IAM for supported features or enable OCI-managed add-ons on an Enhanced cluster. |
+
+See [all cluster inputs](#cluster-configuration-inputs) and [examples](../README.md#oke-examples).
+
 ## Constructor inputs
 
 | Input | Type | Default | Description |
@@ -124,6 +138,29 @@ tolerations:
     operator: Exists
 ```
 
+### Private operator and load balancers
+
+Use [flannel-operator-load-balancers.yaml](../examples/oke/flannel-operator-load-balancers.yaml) for a private API, an operator VM, a managed worker pool, and separate internal and public load balancer roles. The input uses `internal_lb` for the private load balancer.
+
+| Traffic | Rules |
+| --- | --- |
+| Operator → API, TCP 6443 | The operator NSG permits egress to the API NSG. The API NSG permits ingress from the operator NSG. |
+| Workers → API, TCP 6443 | The worker and API NSGs have their own paired rules. |
+| SSH client → operator, TCP 22 | The operator NSG allows the configured private client CIDRs. Bring a routed private path to the operator subnet. |
+| Operator → internal LB, TCP 80 | The operator subnet security list permits egress to the internal LB subnet. The internal LB NSG allows the operator subnet CIDR. |
+| Approved public client → public LB, TCP 80 | The public LB NSG allows the configured listener CIDRs. Both LB NSGs use the worker NSG for backend traffic. |
+
+From the OKE project directory, on a fresh configured stack:
+
+```sh
+cp flannel-operator-load-balancers.yaml flannel-operator-load-balancers.local.yaml
+pulumi config set okeInputFile flannel-operator-load-balancers.local.yaml
+pulumi config set --path 'sshPublicKeys[0]' "$(cat "$HOME/.ssh/id_ed25519.pub")"
+pulumi preview --diff
+```
+
+Before previewing, edit the copied YAML with your Kubernetes version, routed SSH client CIDR, and public listener allowlist. The module creates the load balancer subnets and NSGs. Apply the [internal](../examples/oke/internal-service.yaml) or [public](../examples/oke/public-service.yaml) Kubernetes Service to provision each load balancer for your workload. Use the matching subnet and NSG IDs from `pulumi stack output oke --json`. [OKE workload Service setup](deployment.md#expose-a-kubernetes-service)
+
 ## Extensions and add-ons
 
 On Enhanced clusters, `addons` accepts OCI-managed add-ons that are available for the selected Kubernetes version and region. The existing-VCN example exercises these add-ons.
@@ -133,6 +170,12 @@ On Enhanced clusters, `addons` accepts OCI-managed add-ons that are available fo
 | `CertManager` | Manages Kubernetes certificates. | Enhanced cluster. |
 | `KubernetesMetricsServer` | Supplies CPU and memory metrics to the Kubernetes metrics API. | Enable `CertManager` for its TLS dependency. |
 | `ClusterAutoscaler` | Scales selected managed pools within their configured bounds. | Set pool bounds, keep a fixed system pool, and provide the required workload IAM. |
+
+## NSG rules
+
+The operator, internal load balancer, and public load balancer each get a separate NSG when enabled. Use `api.client_cidrs` for API access on TCP 6443, `worker_ssh_cidrs` and `operator.ssh_client_cidrs` for SSH, and each load balancer's `listeners` for workload access. Use the [operator and load balancers example](#private-operator-and-load-balancers) to see these inputs together.
+
+For an additional NSG rule outside those inputs, create a `pulumi_oci.core.NetworkSecurityGroupSecurityRule` in the Pulumi program and target the relevant `oke.nsg_ids[role]` output. Subnet `ingress_rules` and `egress_rules` configure subnet security lists. When you supply an existing group via `network.nsg_ids`, manage that group's rules in the owning program.
 
 ## Key inputs and outputs
 

@@ -1,0 +1,21 @@
+# To select Object Storage state, use the commented URL in Pulumi.yaml.
+vcn:
+  display_name: full-stack-vcn
+  cidrs: [10.66.0.0/16]
+  gateways:
+    internet: {enabled: false}
+    nat: {enabled: false}
+  subnets:
+    api:
+      cidr: 10.66.0.0/24
+      type: private
+    workers:
+      cidr: 10.66.1.0/24
+      type: private
+    app:
+      cidr: 10.66.2.0/24
+      type: private
+      egress_rules:
+        - protocol: "6"
+          destination: 10.66.0.0/24
+          destination_ports: {min: 6443, max: 6443}

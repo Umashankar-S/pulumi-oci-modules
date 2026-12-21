@@ -15,7 +15,7 @@ Choose one starting point. Both paths put you in the directory containing `Pulum
 Run from the checkout root. Leave `MODULE_SOURCE` unset to use that checkout, or set it to a pinned Git URL or the absolute path to another checkout.
 
 ```sh
-module=network  # Set to network, compute, or oke.
+module=network  # Set to network, compute, oke, or full-stack.
 checkout_package="$PWD/oci-modules"
 cd "examples/$module"
 ```
@@ -24,16 +24,17 @@ Skip to [Install the selected package](#install-the-selected-package).
 
 ### Start in a new directory
 
-Run from the new directory where you want to initialize the stack. This first block fetches the project and input files, which pip does not install. Set `module` to `network`, `compute`, or `oke`. Use the same revision for the files and the package. For a private repository, authenticate to Git before fetching.
+Run from the new directory where you want to initialize the stack. This first block fetches the project and input files, which pip does not install. Set `module` to `network`, `compute`, `oke`, or `full-stack`. Use a published revision containing the chosen example for both the project files and the package. For a private repository, authenticate to Git before fetching.
 
 ```sh
 repo='https://github.com/Umashankar-S/pulumi-oci-modules.git'
-revision='f9cc1f53342eaed9a21ed4d91947fb577095d1c3'
+revision="$(git ls-remote --exit-code "$repo" refs/heads/main | cut -f1)"
 module=network
 example_source="$(mktemp -d)"
 
 (
   set -o pipefail
+  test -n "$revision" &&
   git -C "$example_source" init -q &&
   git -C "$example_source" fetch -q --depth 1 "$repo" "$revision" &&
   git -C "$example_source" archive FETCH_HEAD "examples/$module" |
@@ -95,15 +96,39 @@ pulumi whoami --verbose
 
 ### OCI Object Storage
 
-Use an existing private bucket. Configure a local AWS credentials profile using an OCI Customer Secret Key with permission to use the bucket prefix for Pulumi state and locks. In the example's `Pulumi.yaml`, comment the local URL, uncomment the S3 URL, and replace the bucket, unique prefix, bucket region, and namespace placeholders. The bucket region can differ from the deployment region. [OCI S3-compatible access](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/s3compatibleapi.htm) · [Pulumi self-managed backend permissions](https://www.pulumi.com/docs/iac/operations/stack-management/using-a-diy-backend/#required-permissions)
+#### Create the credentials profile
+
+Use an existing private bucket and an OCI identity with permissions for the bucket prefix used by Pulumi state and locks. Use an existing OCI Customer Secret Key or generate one in the OCI Console under **User settings → Customer secret keys**. Copy its Access Key and Secret Key. [OCI Customer Secret Keys](https://docs.oracle.com/en-us/iaas/Content/Identity/access/working-with-customer-secret-keys.htm) · [Pulumi backend permissions](https://www.pulumi.com/docs/iac/operations/stack-management/using-a-diy-backend/#required-permissions)
+
+If you already have the `oci-pulumi-profile` profile, use its existing credentials. Otherwise, create or open the shared credentials file:
+
+```sh
+(umask 077; mkdir -p "$HOME/.aws" && touch "$HOME/.aws/credentials")
+chmod 600 "$HOME/.aws/credentials"
+```
+
+Add the following section to `~/.aws/credentials`, leaving other profiles in place. Replace the placeholders with values from OCI. Keep this file outside the repository. [AWS shared credentials file format](https://docs.aws.amazon.com/sdkref/latest/guide/file-format.html)
+
+```ini
+[oci-pulumi-profile]
+aws_access_key_id = <OCI Customer Secret Key access key>
+aws_secret_access_key = <OCI Customer Secret Key secret key>
+```
+
+#### Select the backend and profile
+
+In the example's `Pulumi.yaml`, comment the local URL, uncomment the S3 URL, and replace the bucket, unique prefix, bucket region, and namespace placeholders. Keep the entire S3 URL on one line. YAML folds a line break inside a quoted value into a space, which can make the bucket URL invalid. The bucket region can differ from the deployment region. [OCI S3-compatible access](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/s3compatibleapi.htm)
 
 ```sh
 unset PULUMI_BACKEND_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-export AWS_PROFILE='<oci-s3-credentials-profile>'
+export AWS_PROFILE=oci-pulumi-profile
 pulumi whoami --verbose
+pulumi stack ls
 ```
 
-Verify the URL before initializing the stack. Keep the stack passphrase and access to the state for later updates. In CI, `PULUMI_BACKEND_URL` can override the project URL.
+`AWS_PROFILE` must match the section name in `~/.aws/credentials`. If the file lives somewhere else, export `AWS_SHARED_CREDENTIALS_FILE` with its path. Check the URL and that stack listing succeeds before initializing the stack. Keep the stack passphrase and access to the state for later updates. In CI, `PULUMI_BACKEND_URL` can override the project URL.
+
+If you already initialized the stack in `.state`, select and verify the Object Storage backend first, then migrate the existing stack instead of initializing a new one. For a stack named `dev`, run `pulumi stack migrate 'file://./.state' dev`, then `pulumi stack select dev`. Migration copies the checkpoint and configuration and leaves the source backend intact. Use Pulumi CLI 3.254.0 or later. [Pulumi state migration](https://www.pulumi.com/docs/iac/concepts/state-and-backends/#migrating-between-state-backends)
 
 ## 5. Configure OCI provider authentication
 

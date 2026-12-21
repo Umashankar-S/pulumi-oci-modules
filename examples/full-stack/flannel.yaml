@@ -1,0 +1,16 @@
+# To select Object Storage state, use the commented URL in Pulumi.yaml.
+cluster_name: full-stack-flannel
+cluster_type: BASIC_CLUSTER
+kubernetes_version: v1.36.1
+cni: FLANNEL_OVERLAY
+network:
+  mode: existing  # The Network component supplies the VCN and subnet IDs.
+api:
+  public: false
+  client_cidrs: [10.66.2.0/24]  # The app VM's subnet can reach the private API.
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16

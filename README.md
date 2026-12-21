@@ -6,15 +6,36 @@ Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusab
 
 | Module | What it provisions | Documentation |
 | --- | --- | --- |
-| **Network (VCN)** | IPv4 or dual-stack VCNs, subnets, route tables, security lists, and optional gateways. | [Examples](#network-examples) · [Inputs](docs/network.md#configuration-inputs) · [Outputs](docs/network.md#outputs) |
-| **Compute** | On-demand or preemptible VMs on an existing subnet or a new VCN, with optional replicas and data volumes. | [Examples](#compute-examples) · [Inputs](docs/compute.md#configuration-inputs) · [Outputs](docs/compute.md#outputs) |
-| **OKE** | Managed Kubernetes with Flannel or VCN-native networking, on-demand or preemptible pools, and optional Enhanced add-ons. | [Examples](#oke-examples) · [Inputs](docs/oke.md#cluster-configuration-inputs) · [Outputs](docs/oke.md#outputs) |
+| **Network (VCN)** | IPv4 or dual-stack VCNs, subnets, route tables, security lists, and optional gateways. | [Examples](#network-examples) · [Defaults](docs/network.md#what-gets-created) · [Inputs](docs/network.md#configuration-inputs) · [Outputs](docs/network.md#outputs) |
+| **Compute** | On-demand or preemptible VMs on an existing subnet or a new VCN, with optional replicas and data volumes. | [Examples](#compute-examples) · [Defaults](docs/compute.md#what-gets-created) · [Inputs](docs/compute.md#configuration-inputs) · [Outputs](docs/compute.md#outputs) |
+| **OKE** | Managed Kubernetes with Flannel or VCN-native networking, on-demand or preemptible pools, and optional Enhanced add-ons. | [Examples](#oke-examples) · [Defaults](docs/oke.md#what-gets-created) · [Inputs](docs/oke.md#cluster-configuration-inputs) · [Outputs](docs/oke.md#outputs) |
 
 ## Run an example
 
 Follow the [deployment prerequisites](pre-requisties.md) in order to prepare the example project, install the package, choose a backend, initialize the stack, and configure OCI access. If you have no checkout, use the [new-directory setup](pre-requisties.md#start-in-a-new-directory) in step 2.
 
+For remote state, follow the [OCI Object Storage credentials and backend setup](pre-requisties.md#oci-object-storage) before initializing the stack.
+
 Stay in the directory containing `Pulumi.yaml` with the stack selected. Choose an input below and set any module-specific configuration. Use a fresh stack when trying a different topology.
+
+### Full-stack example
+
+Run from [examples/full-stack](examples/full-stack/). This example creates one VCN, a private Linux VM, and a Basic Flannel OKE cluster with one managed worker pool. The VM uses the `app` subnet. OKE receives the same VCN ID and the private `api` and `workers` subnet IDs from the Network component.
+
+| Input | What to configure |
+| --- | --- |
+| [network.yaml](examples/full-stack/network.yaml) | VCN and three subnet CIDRs, plus the app subnet's TCP 6443 egress to the private API. |
+| [compute.yaml](examples/full-stack/compute.yaml) | VM shape, sizing, and the subnet key defined in `network.yaml`. |
+| [flannel.yaml](examples/full-stack/flannel.yaml) | A supported regional Kubernetes patch, worker shape, and the app subnet CIDR in the API allowlist. |
+
+```sh
+pulumi config set sshPublicKey "$(cat "$HOME/.ssh/id_ed25519.pub")"
+pulumi config set networkInputFile network.yaml
+pulumi config set computeInputFile compute.yaml
+pulumi config set okeInputFile flannel.yaml
+```
+
+The example uses an Oracle Services Network gateway for private access to OCI services. Use an approved private network path and SSH ingress rule to log in to the VM. The preview should show a single VCN with three subnets, one standalone VM, one OKE cluster, and one managed node pool.
 
 ### Network examples
 
@@ -54,6 +75,7 @@ Run from the OKE project directory.
 | Input | Deployment |
 | --- | --- |
 | [flannel.yaml](examples/oke/flannel.yaml) | Private API and worker subnets, plus internal and public load balancer roles. |
+| [flannel-operator-load-balancers.yaml](examples/oke/flannel-operator-load-balancers.yaml) | Private operator with TCP 6443 access to the private API, and separate NSGs for internal and public workload load balancers. |
 | [flannel-preemptible.yaml](examples/oke/flannel-preemptible.yaml) | On-demand system pool and a preemptible batch pool. |
 | [vcn-native-existing.json](examples/oke/vcn-native-existing.json) | Existing VCN, Enhanced add-ons, and autoscaling. |
 | [vcn-native-dual-stack.yaml](examples/oke/vcn-native-dual-stack.yaml) | VCN-native IPv4/IPv6 networking and a private API. |
@@ -65,6 +87,8 @@ pulumi config set okeInputFile flannel.local.yaml
 ```
 
 Edit the copied input for the regional Kubernetes version, available worker shape, and approved API client CIDRs. Keep the Flannel input beside its cloud-init script. See [OKE access, IAM, kubeconfig, and workload Services](docs/deployment.md#deploy-oke-v1).
+
+For the operator and load balancer sample, follow the [operator and load balancer instructions](docs/oke.md#private-operator-and-load-balancers).
 
 ### Preview and apply
 

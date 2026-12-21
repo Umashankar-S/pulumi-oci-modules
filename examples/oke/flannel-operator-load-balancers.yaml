@@ -1,0 +1,54 @@
+# To select Object Storage state, use the commented URL in Pulumi.yaml.
+cluster_name: flannel-operator-lbs
+cluster_type: BASIC_CLUSTER
+kubernetes_version: v1.34.10
+cni: FLANNEL_OVERLAY
+
+api:
+  public: false
+  # The operator and worker NSGs already have rules to reach the API.
+  # Add CIDRs here only for additional approved API clients.
+  client_cidrs: []
+
+network:
+  mode: create
+  vcn:
+    cidrs: [10.67.0.0/16]
+    subnets:
+      operator:
+        cidr: 10.67.2.0/24
+        type: private
+        # Let the operator verify the internal HTTP Service.
+        egress_rules:
+          - protocol: "6"
+            destination: 10.67.3.0/24
+            destination_ports: {min: 80, max: 80}
+      internal_lb:
+        cidr: 10.67.3.0/24
+        type: private
+
+operator:
+  # Replace with the source CIDR of your approved private SSH path.
+  ssh_client_cidrs: [10.10.20.0/24]
+  shape: VM.Standard.E4.Flex
+  ocpus: 1
+  memory_in_gbs: 8
+
+internal_lb:
+  listeners:
+    http:
+      port: 80
+      client_cidrs: [10.67.2.0/24]
+public_lb:
+  listeners:
+    http:
+      port: 80
+      # Replace this documentation range with the approved public source CIDR.
+      client_cidrs: [203.0.113.0/24]
+
+node_pools:
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16

@@ -2,6 +2,18 @@
 
 `VmGroup` provisions named groups of OCI instances and their optional data volumes. Import `VmGroup` and `VmConfig` from `oci_modules.compute`.
 
+## What gets created
+
+Supply at least one VM group and a subnet reference. Each group creates one on-demand VM by default, with a private IP, a boot volume, and a Pulumi record that pins the selected platform image. Linux VMs require an SSH public key.
+
+| Area | Default behavior | What you can change |
+| --- | --- | --- |
+| Capacity and image | `VM.Standard.E6.Flex`, 1 OCPU, 16 GB, and a compatible Oracle Linux 8 platform image. | Choose a shape, Flex sizing, OS version, availability domain, replica count, or preemptible capacity. |
+| Networking | Place each VM in the supplied subnet. Additional NSG attachments default to empty. | Supply existing NSG IDs and request a public IP on a subnet that permits it. Compose with `Vcn` to create the subnet in the same stack. |
+| Storage and startup | Use the provider's boot volume defaults. Data volumes and custom cloud-init are opt-in. | Set boot volume size or performance, attach data volumes per replica, and supply cloud-init. |
+
+See [all configuration inputs](#configuration-inputs) and [examples](../README.md#compute-examples).
+
 ## Constructor inputs
 
 | Input | Type | Default | Description |

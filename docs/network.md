@@ -2,6 +2,18 @@
 
 `Vcn` creates a VCN and its named subnets, route tables, security lists, and gateways. Import `Vcn`, `VcnConfig`, and `SubnetRef` from `oci_modules.network`.
 
+## What gets created
+
+With a compartment and an empty `VcnConfig`, the module creates one IPv4 VCN with `10.50.0.0/16`. Subnets start empty, so the module only creates subnet resources and gateways once the inputs call for them.
+
+| When you configure | Default behavior | What you can change |
+| --- | --- | --- |
+| A subnet | Private subnet with a generated route table and security list. | Set the CIDR and visibility, append routes or security rules, or attach shared or existing route tables and security lists. |
+| Private or public subnets | Private subnets get NAT and Oracle Services Network routes when the corresponding gateways are enabled. Public subnets get an internet gateway route when enabled. | Disable individual gateways, override generated routes, or create or attach a DRG and supply its routes. |
+| IPv6 | The VCN uses the selected IPv6 prefix source. Configure IPv6 addresses for each subnet that needs them. | Choose Oracle-assigned, private, or bring-your-own IPv6 prefixes. |
+
+The `Vcn` component manages subnet security lists. `NetworkSecurityGroups` is a separate component for NSGs. See [all configuration inputs](#configuration-inputs) and [examples](../README.md#network-examples).
+
 ## Constructor inputs
 
 | Input | Type | Default | Description |
