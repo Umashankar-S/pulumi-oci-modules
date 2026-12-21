@@ -1,6 +1,6 @@
 # Run OKE acceptance evals
 
-Cases 1–6 inspect a deployed OKE stack. Case 7 deploys a private OKE stack and verifies its Object Storage checkpoint. See the [Pulumi project](../../oci-modules/README.md#deploy-oke-v1), [eval requirements](requirements.md), and [case catalog](cases.json).
+Cases 1–6 inspect a deployed OKE stack. Case 7 deploys a private OKE stack and verifies its Object Storage checkpoint. See the [Pulumi project](../../docs/deployment.md#deploy-oke-v1), [eval requirements](requirements.md), and [case catalog](cases.json).
 
 | Case | Deployment and expected inputs | Checks |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Cases 1–6 inspect a deployed OKE stack. Case 7 deploys a private OKE stack and
 | 6. `private-operator-services` | [Deployment](scenarios/private-operator-services/deployment.yaml) · [Expected](scenarios/private-operator-services/expected.json) | Operator API connectivity and internal/public load balancer traffic and health. |
 | 7. `object-storage-state` | [Deployment](../../examples/oke/object-storage.yaml) · [Runner](fixtures/object-storage-state/run.py) | An applied OKE stack and its checkpoint in an existing, private OCI bucket. |
 
-Copy the deployment and expected templates to `*.local.yaml` and `*.local.json` files. Set real compartment and resource OCIDs, reachable source CIDRs, and an OKE Kubernetes version available in your region. Apply the deployment with `okeInputFile` from the [OKE project](../../oci-modules/README.md#preview-and-connect). Keep the expected file aligned with the intended configuration. Run one cloud eval at a time and review the expected resources before applying each case.
+Copy the deployment and expected templates to `*.local.yaml` and `*.local.json` files. Set real compartment and resource OCIDs, reachable source CIDRs, and an OKE Kubernetes version available in your region. Apply the deployment with `okeInputFile` from the [OKE project](../../docs/deployment.md#preview-and-connect). Keep the expected file aligned with the intended configuration. Run one cloud eval at a time and review the expected resources before applying each case.
 
 To exercise the runner and fixture logic without deploying, run `.venv/bin/python -m unittest -v` from this directory after installing the reporting dependencies.
 

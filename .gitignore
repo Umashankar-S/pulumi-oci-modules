@@ -14,6 +14,7 @@ dist/
 
 # Local Pulumi stack configuration, credentials, and live eval evidence
 .pulumi/
+/examples/*/.state/
 Pulumi.*.yaml
 *.passphrase
 *.kubeconfig

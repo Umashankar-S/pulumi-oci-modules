@@ -1,6 +1,6 @@
 # OKE module
 
-`Oke` creates an OCI Kubernetes Engine cluster, managed node pools, and the network or IAM resources selected by the inputs. Import `Oke`, `OkeConfig`, and `ExistingOkeNetwork` from `oci_modules`. See the [deployment guide](../oci-modules/README.md#deploy-oke-v1) for subnet, routing and IAM prerequisites.
+`Oke` creates an OCI Kubernetes Engine cluster, managed node pools, and the network or IAM resources selected by the inputs. Import `Oke`, `OkeConfig`, and `ExistingOkeNetwork` from `oci_modules`. See the [deployment guide](deployment.md#deploy-oke-v1) for subnet, routing and IAM prerequisites.
 
 ## Constructor inputs
 
@@ -41,7 +41,7 @@
 | `iam.self_managed_nodes` | object | None | An Enhanced cluster can grant join access to external workers. Supply an existing `dynamic_group` or `instance_ids` for a dedicated managed group. |
 | `defined_tags`, `freeform_tags` | map of strings each | None | OCI cluster tags. |
 
-**Subnet defaults in create mode.** The module derives omitted standard role subnet IPv4 CIDRs from the first VCN CIDR when its prefix length is `/19` or shorter. For Flannel with the default private API, the generated `api` and `workers` subnets are private. Setting `internal_lb` or `public_lb` adds the corresponding load balancer subnet. Flannel pods use an overlay. Set `network.vcn.subnets.<role>.cidr` to choose a range explicitly. Supply an explicit CIDR for a custom worker subnet key or when the first VCN CIDR has a longer prefix. See the [Flannel subnet layout](../examples/oke/README.md#flannel-subnet-layout).
+**Subnet defaults in create mode.** The module derives omitted standard role subnet IPv4 CIDRs from the first VCN CIDR when its prefix length is `/19` or shorter. For Flannel with the default private API, the generated `api` and `workers` subnets are private. Setting `internal_lb` or `public_lb` adds the corresponding load balancer subnet. Flannel pods use an overlay. Set `network.vcn.subnets.<role>.cidr` to choose a range explicitly. Supply an explicit CIDR for a custom worker subnet key or when the first VCN CIDR has a longer prefix. See the [Flannel subnet layout](#flannel-subnet-layout).
 
 Existing subnet role keys include `api`, each pool's `worker_subnet`, and `pods` for VCN-native networking. Supply `operator`, `internal_lb`, and `public_lb` when their features are enabled. Role names for reused NSGs follow the corresponding OKE groups.
 
@@ -86,7 +86,7 @@ See [OKE examples](../examples/oke/) and [seven acceptance scenarios](../evals/o
 | VCN-native IPv4 | Private by default. The API can use an allowlisted public endpoint. | Private regional pod subnet | New or existing |
 | VCN-native dual stack | Public dual-stack API and worker subnets. The API endpoint defaults to private access. | Public regional dual-stack pod subnet | New or existing |
 
-`internal_lb` adds a private load balancer subnet role, and `public_lb` adds a public one. In a dual-stack cluster, use the internal role for IPv4-only load balancers and a dual-stack public subnet for dual-stack load balancers. `operator` adds a private administration VM and subnet role. With `network.mode: existing`, supply the VCN and required subnet OCIDs. You can also supply role NSGs to reuse. See the [OKE network and IAM guide](../oci-modules/README.md#deploy-oke-v1).
+`internal_lb` adds a private load balancer subnet role, and `public_lb` adds a public one. In a dual-stack cluster, use the internal role for IPv4-only load balancers and a dual-stack public subnet for dual-stack load balancers. `operator` adds a private administration VM and subnet role. With `network.mode: existing`, supply the VCN and required subnet OCIDs. You can also supply role NSGs to reuse. See the [OKE network and IAM guide](deployment.md#deploy-oke-v1).
 
 ## Worker modes
 
@@ -98,6 +98,31 @@ See [OKE examples](../examples/oke/) and [seven acceptance scenarios](../evals/o
 | External self-managed workers | Set `iam.self_managed_nodes` on an Enhanced cluster to configure join permissions. Provision the workers separately. | Joining workers managed outside this module. |
 
 See all [managed node pool inputs](#managed-node-pool-inputs), including availability domains, image selection, SSH keys, boot volumes, labels, and cloud-init.
+
+### Flannel subnet layout
+
+For [flannel.yaml](../examples/oke/flannel.yaml), the module derives these subnets from `10.50.0.0/16`.
+
+| Subnet | Generated CIDR | Visibility |
+| --- | --- | --- |
+| `api` | `10.50.0.0/24` | Private |
+| `workers` | `10.50.1.0/24` | Private |
+| `internal_lb` | `10.50.3.0/24` | Private |
+| `public_lb` | `10.50.4.0/24` | Public |
+
+Uncomment `network.vcn.subnets` in the sample to choose the API and worker CIDRs explicitly.
+
+### Schedule workloads on preemptible workers
+
+[flannel-preemptible.yaml](../examples/oke/flannel-preemptible.yaml) keeps an on-demand system pool and labels the preemptible batch pool. Add the selector and toleration below to interruption-tolerant workloads that should run there. [OCI preemptible workers](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengusingpreemptiblecapacity.htm)
+
+```yaml
+nodeSelector:
+  capacity: preemptible
+tolerations:
+  - key: oci.oraclecloud.com/oke-is-preemptible
+    operator: Exists
+```
 
 ## Extensions and add-ons
 

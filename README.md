@@ -1,44 +1,92 @@
 # Pulumi modules for Oracle Cloud Infrastructure
 
-Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusable Pulumi Python components. Use a component on its own, or pass network outputs to Compute and OKE to deploy them together.
-
-## Get started
-
-1. Follow the [deployment prerequisites](pre-requisties.md) to install the tools, configure OCI authentication, and choose a Pulumi state backend.
-2. Choose a module and its example below. The example guide shows the inputs to set and the commands to preview and deploy.
-3. To use the components in your own Pulumi program, [install the package from Git](#install-from-git) and use the module's input and output reference.
+Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusable Pulumi Python components. Use each module independently or pass Network outputs to Compute and OKE in the same stack.
 
 ## Modules
 
 | Module | What it provisions | Documentation |
 | --- | --- | --- |
-| **Network (VCN)** | Creates a VCN with public or private subnets, route tables, security lists, and optional gateways. Supports IPv4 and dual-stack networks. | [Examples](examples/network/README.md) · [Topology and gateways](docs/network.md#topology) · [Inputs](docs/network.md#configuration-inputs) · [Outputs](docs/network.md#outputs) |
-| **Compute** | Launches VM groups in an existing subnet or a new VCN. Supports on-demand and preemptible capacity, replicas, and attached data volumes. | [Examples](examples/compute/README.md) · [Instance modes](docs/compute.md#instance-modes) · [Inputs](docs/compute.md#configuration-inputs) · [Outputs](docs/compute.md#outputs) |
-| **OKE** | Creates managed Kubernetes clusters and worker pools on a new or existing VCN. Supports Flannel, VCN-native networking, preemptible and autoscaled pools, and OCI-managed add-ons on Enhanced clusters. | [Examples](examples/oke/README.md) · [Topology, workers, and add-ons](docs/oke.md#topology) · [Inputs](docs/oke.md#cluster-configuration-inputs) · [Outputs](docs/oke.md#outputs) |
+| **Network (VCN)** | IPv4 or dual-stack VCNs, subnets, route tables, security lists, and optional gateways. | [Examples](#network-examples) · [Inputs](docs/network.md#configuration-inputs) · [Outputs](docs/network.md#outputs) |
+| **Compute** | On-demand or preemptible VMs on an existing subnet or a new VCN, with optional replicas and data volumes. | [Examples](#compute-examples) · [Inputs](docs/compute.md#configuration-inputs) · [Outputs](docs/compute.md#outputs) |
+| **OKE** | Managed Kubernetes with Flannel or VCN-native networking, on-demand or preemptible pools, and optional Enhanced add-ons. | [Examples](#oke-examples) · [Inputs](docs/oke.md#cluster-configuration-inputs) · [Outputs](docs/oke.md#outputs) |
 
-## Deployment guides
+## Run an example
 
-| Task | Guide |
-| --- | --- |
-| Set up OCI credentials, CLI tools, Python, and Pulumi state | [Deployment prerequisites](pre-requisties.md) |
-| Run the combined Pulumi project | [Configuration and deployment](oci-modules/README.md) |
-| Store OKE stack state in an existing OCI Object Storage bucket | [Object Storage backend](examples/oke/README.md#store-state-in-oci-object-storage) |
-| Configure private OKE access, IAM, and workload exposure | [OKE deployment guide](oci-modules/README.md#deploy-oke-v1) |
-| Manage updates and intentional teardown | [Changes and deletion protection](oci-modules/README.md#changes-and-deletion-protection) |
+Complete the [deployment prerequisites](pre-requisties.md) and activate the Python environment. The examples use the local package by default. Set `MODULE_SOURCE` before installing to use a pinned Git revision. Each example uses local state by default and has an Object Storage URL in its `Pulumi.yaml`. Choose the backend before initializing a stack. [Package installation](pre-requisties.md#2-install-the-package) · [State backends](pre-requisties.md#4-select-a-pulumi-state-backend)
 
-## Install from Git
+From the repository root, change to the example folder you want to run. For example:
 
-Add this line to your Pulumi Python project's `requirements.txt`. Replace the repository URL and revision with your hosted repository and a release tag or full commit SHA.
-
-```text
-pulumi-oci-modules @ git+https://github.com/YOUR-ORG/YOUR-REPO.git@YOUR-REVISION#subdirectory=oci-modules
+```sh
+cd examples/compute
+pulumi stack init dev
+pulumi config set oci:region '<oci-region>'
+pulumi config set compartmentId '<compartment-ocid>'
 ```
 
-Run `python -m pip install -r requirements.txt` in the environment used by your Pulumi project. Private repositories can use a Git SSH URL with your existing Git authentication. From a checkout, install the same package from the repository root with `python -m pip install ./oci-modules`. [pip Git dependencies](https://pip.pypa.io/en/stable/topics/vcs-support/#git)
+Use a fresh stack when trying a different topology. Set [OCI provider authentication](pre-requisties.md#5-configure-oci-provider-authentication) as needed, then choose one of the input files below.
 
-## Development and validation
+### Network examples
 
-- From the repository root, install with `python -m pip install -e ./oci-modules` and run `python -m unittest discover -s evals/modules -v` for offline module tests.
-- The [OKE acceptance evals](evals/oke/README.md) describe seven live validation scenarios, including the expected inputs and [evidence requirements](evals/oke/requirements.md).
+Run from `examples/network`.
 
-The documentation layout draws on Oracle's [Terraform VCN module](https://github.com/oracle-terraform-modules/terraform-oci-vcn) and [Terraform OKE module](https://github.com/oracle-terraform-modules/terraform-oci-oke).
+| Input | Deployment |
+| --- | --- |
+| [private-vcn.yaml](examples/network/private-vcn.yaml) | Two private subnets with a service gateway. |
+| [public-private-vcn.yaml](examples/network/public-private-vcn.yaml) | Public edge and private app subnets with internet and NAT gateways. |
+
+```sh
+pulumi config set inputFile private-vcn.yaml
+```
+
+### Compute examples
+
+Run from `examples/compute`.
+
+| Input | Deployment |
+| --- | --- |
+| [vm-with-new-vcn.yaml](examples/compute/vm-with-new-vcn.yaml) | One private Linux VM, a new VCN, and a subnet. |
+| [single-private-vm.yaml](examples/compute/single-private-vm.yaml) | One private Linux VM on an existing subnet. |
+| [replicas-with-data-volumes.yaml](examples/compute/replicas-with-data-volumes.yaml) | Two VMs on an existing subnet with a data volume per replica. |
+| [preemptible-vm.yaml](examples/compute/preemptible-vm.yaml) | A preemptible VM on an existing subnet. Choose a supported shape available in your region. |
+
+```sh
+pulumi config set sshPublicKey "$(cat "$HOME/.ssh/id_ed25519.pub")"
+pulumi config set inputFile vm-with-new-vcn.yaml
+```
+
+For the existing-subnet examples, also run `pulumi config set subnetId '<existing-subnet-ocid>'`. The private VM examples require a reachable network path and permitted ingress for SSH.
+
+### OKE examples
+
+Run from `examples/oke`.
+
+| Input | Deployment |
+| --- | --- |
+| [flannel.yaml](examples/oke/flannel.yaml) | Private API and worker subnets, plus internal and public load balancer roles. |
+| [flannel-preemptible.yaml](examples/oke/flannel-preemptible.yaml) | On-demand system pool and a preemptible batch pool. |
+| [vcn-native-existing.json](examples/oke/vcn-native-existing.json) | Existing VCN, Enhanced add-ons, and autoscaling. |
+| [vcn-native-dual-stack.yaml](examples/oke/vcn-native-dual-stack.yaml) | VCN-native IPv4/IPv6 networking and a private API. |
+| [object-storage.yaml](examples/oke/object-storage.yaml) | Basic private Flannel cluster with one managed pool, suitable for testing a shared state backend. |
+
+```sh
+cp flannel.yaml flannel.local.yaml
+pulumi config set okeInputFile flannel.local.yaml
+```
+
+Edit the copied input for the regional Kubernetes version, available worker shape, and approved API client CIDRs. Keep the Flannel input beside its cloud-init script. See [OKE access, IAM, kubeconfig, and workload Services](docs/deployment.md#deploy-oke-v1).
+
+### Preview and apply
+
+```sh
+pulumi preview --diff
+pulumi up
+pulumi stack output --json
+```
+
+Review the preview before applying. Use the same backend and stack for future updates. See [changes and deletion protection](docs/deployment.md#changes-and-deletion-protection) before teardown.
+
+## Additional documentation
+
+- [Use the combined Pulumi project](docs/deployment.md) for Network, Compute, and OKE in one stack.
+- [Install into your own Python project](pre-requisties.md#install-into-your-own-project) from Git or a local checkout.
+- [OKE acceptance evals](evals/oke/README.md) cover the live validation scenarios and evidence requirements.

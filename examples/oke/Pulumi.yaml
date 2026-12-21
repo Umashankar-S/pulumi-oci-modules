@@ -1,0 +1,7 @@
+name: oci-oke-example
+description: Standalone OCI Kubernetes Engine examples
+runtime: python
+backend:
+  url: file://./.state
+  # For OCI Object Storage, replace the local URL with the line below.
+  # url: "s3://<bucket>/<unique-prefix>?region=<bucket-region>&endpoint=<namespace>.compat.objectstorage.<bucket-region>.oci.customer-oci.com&s3ForcePathStyle=true"

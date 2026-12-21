@@ -1,0 +1,27 @@
+# To select Object Storage state, use the commented URL in Pulumi.yaml.
+cluster_name: flannel-preemptible-dev
+kubernetes_version: v1.34.10
+cni: FLANNEL_OVERLAY
+api:
+  client_cidrs: [10.10.20.0/24]
+network:
+  mode: create
+  vcn:
+    cidrs: [10.58.0.0/16]
+node_pools:
+  # Keep system workloads on the on-demand pool.
+  system:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+  # Run interruption-tolerant workloads in a separate preemptible pool.
+  batch:
+    size: 1
+    shape: VM.Standard.E4.Flex
+    ocpus: 2
+    memory_in_gbs: 16
+    preemptible:
+      preserve_boot_volume: false
+    labels:
+      capacity: preemptible

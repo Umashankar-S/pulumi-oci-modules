@@ -1,0 +1,39 @@
+{
+  "cluster_name": "native-dev",
+  "cluster_compartment_id": "ocid1.compartment.oc1..replace-with-cluster-compartment",
+  "network_compartment_id": "ocid1.compartment.oc1..replace-with-network-compartment",
+  "cluster_type": "ENHANCED_CLUSTER",
+  "kubernetes_version": "v1.34.10",
+  "network": {
+    "mode": "existing",
+    "vcn_id": "ocid1.vcn.oc1.iad.replace-with-vcn",
+    "subnet_ids": {
+      "api": "ocid1.subnet.oc1.iad.replace-with-api-subnet",
+      "workers": "ocid1.subnet.oc1.iad.replace-with-worker-subnet",
+      "pods": "ocid1.subnet.oc1.iad.replace-with-pod-subnet"
+    }
+  },
+  "api": {
+    "client_cidrs": ["10.10.20.0/24"]
+  },
+  "node_pools": {
+    "system": {"size": 1, "shape": "VM.Standard.E4.Flex", "ocpus": 2, "memory_in_gbs": 16},
+    "apps": {
+      "size": 1,
+      "shape": "VM.Standard.E4.Flex",
+      "ocpus": 2,
+      "memory_in_gbs": 16,
+      "max_pods_per_node": 15,
+      "autoscale": {"min_size": 1, "max_size": 3}
+    }
+  },
+  "addons": {
+    "KubernetesMetricsServer": {},
+    "CertManager": {},
+    "ClusterAutoscaler": {}
+  },
+  "iam": {
+    "mode": "managed",
+    "policy_compartment_id": "ocid1.tenancy.oc1..replace-with-tenancy"
+  }
+}

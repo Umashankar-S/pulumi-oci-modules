@@ -1,0 +1,16 @@
+# To select Object Storage state, use the commented URL in Pulumi.yaml.
+vcn:
+  display_name: compute-example-vcn
+  cidrs: [10.65.0.0/16]
+  gateways:
+    internet: {enabled: false}
+    nat: {enabled: false}
+  subnets:
+    app:
+      cidr: 10.65.1.0/24
+vms:
+  app:
+    subnet_key: app
+    shape: VM.Standard.E4.Flex
+    ocpus: 1
+    memory_in_gbs: 8

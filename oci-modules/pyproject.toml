@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pulumi-oci-modules"
 version = "0.1.0"
 description = "Reusable Pulumi Python components for OCI Network, Compute, and OKE"
-readme = "README.md"
+readme = {text = "Pulumi Python components for OCI Network, Compute, and Oracle Kubernetes Engine.", content-type = "text/plain"}
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 

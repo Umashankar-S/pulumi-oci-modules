@@ -1,10 +1,10 @@
 # OCI Network, Compute, and OKE modules
 
-This directory is a separate Pulumi Python project. Use a new stack for this project and run the commands from this directory. See the [Git install instructions](../README.md#install-from-git) and the [Network](../docs/network.md), [Compute](../docs/compute.md), and [OKE](../docs/oke.md) input/output references.
+`oci-modules` is the combined Pulumi Python project. Use a new stack and run this guide's commands from `oci-modules`. Follow the [standalone examples](../README.md#run-an-example) if you want separate project entry points.
 
 ## Deploy OKE v1
 
-Run OKE from this Pulumi project or import `Oke` and `OkeConfig` from `oci_modules` in your own Pulumi Python program. Follow the [OKE examples](../examples/oke/README.md) to choose a configuration and deploy it. A separate stack is useful for managing OKE independently of any existing VCN and VM example resources.
+Run OKE from this Pulumi project or import `Oke` and `OkeConfig` from `oci_modules` in your own Pulumi Python program. Follow the [OKE examples](../README.md#oke-examples) to choose a configuration and deploy it. A separate stack is useful for managing OKE independently of any existing VCN and VM example resources.
 
 | Topology | API and workers | Pods | Workload exposure |
 | --- | --- | --- | --- |
@@ -76,24 +76,11 @@ Use a registry reachable from the worker subnet. For example, use regional OCIR 
 
 ## Preview the example
 
-Install the package from the repository root using the [shared prerequisites](../pre-requisties.md). Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered. Choose the backend and initialize or select the stack before configuring OCI.
+Use the [shared prerequisites](../pre-requisties.md) for OCI access and backend setup. Create the combined project's configured environment from `oci-modules` with `python3.12 -m venv venv` and `venv/bin/python -m pip install -r requirements.txt`. Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered. Choose the backend and initialize or select the stack before configuring OCI.
 
-### Use a shared OCI Object Storage backend
+### Select a backend for the combined project
 
-For an OKE deployment with an existing bucket, see [Store state in OCI Object Storage](../examples/oke/README.md#store-state-in-oci-object-storage).
-
-Use an existing private bucket. Configure an AWS SDK credentials profile (for example, `oci-pulumi-state`) with your OCI Customer Secret Key's access key and secret. Use the bucket's OCI region and Object Storage namespace in the backend URL. Provide the stack's passphrase with `PULUMI_CONFIG_PASSPHRASE_FILE` if you want to skip the interactive prompt. [OCI S3-compatible access](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/s3compatibleapi.htm) · [Pulumi self-managed backends](https://www.pulumi.com/docs/iac/operations/stack-management/using-a-diy-backend/)
-
-```sh
-export AWS_PROFILE=oci-pulumi-state
-export PULUMI_BACKEND_URL='s3://<bucket>?region=<bucket-region>&endpoint=<namespace>.compat.objectstorage.<bucket-region>.oci.customer-oci.com&s3ForcePathStyle=true'
-pulumi login "$PULUMI_BACKEND_URL"
-pulumi stack init modules-dev
-```
-
-Run `pulumi stack select modules-dev` when joining a stack that already exists in the bucket. If `modules-dev` already exists in the local backend and you want to move it, log in to the bucket and run `pulumi stack migrate 'file://~' modules-dev` in place of `stack init`. Migration requires Pulumi CLI v3.254.0 or later. Use the shared backend for subsequent updates after migrating. [Pulumi state migration](https://www.pulumi.com/docs/iac/concepts/state-and-backends/#migrating-between-state-backends)
-
-For a local-only stack, use `pulumi login --local` and then `pulumi stack init modules-dev`. Unset `PULUMI_BACKEND_URL` first if it points to the bucket.
+Set up the backend using the [shared state instructions](../pre-requisties.md#4-select-a-pulumi-state-backend). For local state with this combined project, use `pulumi login --local` before initializing the stack. For Object Storage, use `PULUMI_BACKEND_URL` with your bucket URL and select the configured AWS profile.
 
 ### Configure the stack and preview
 
@@ -123,7 +110,7 @@ Module-managed gateway keys are `internet`, `nat`, `service`, and `drg`. To use 
 
 Generated route tables and security lists use the first eight characters of the subnet display name (or subnet key) followed by `-rt` or `-sl`. For example, `application-private` gives `applicat-rt` and `applicat-sl`. Pulumi uses the full logical key to preserve the resource identities.
 
-To attach an existing DRG, add `vcn.gateways.drg` with `mode: attach` and your `existing_drg_id` to a copy of [example.sample.yaml](example.sample.yaml). This attaches the VCN. Add explicit DRG route rules if the subnets need to reach destinations through it.
+To attach an existing DRG, add `vcn.gateways.drg` with `mode: attach` and your `existing_drg_id` to a copy of [example.sample.yaml](../oci-modules/example.sample.yaml). This attaches the VCN. Add explicit DRG route rules if the subnets need to reach destinations through it.
 
 ### VM input
 
