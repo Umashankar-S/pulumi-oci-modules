@@ -7,7 +7,7 @@ from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
 
 
-def write_report(directory, run, *, filename="evidence.docx"):
+def write_report(directory, run, *, filename="evidence.docx", project="OKE"):
     document = Document()
     section = document.sections[0]
     section.page_width, section.page_height = Inches(8.5), Inches(11)
@@ -24,7 +24,7 @@ def write_report(directory, run, *, filename="evidence.docx"):
     for border in document.styles["Title"].element.xpath("./w:pPr/w:pBdr/w:bottom"):
         border.set(qn("w:val"), "nil")
 
-    document.add_heading("OKE acceptance evidence", 0)
+    document.add_heading(f"{project} acceptance evidence", 0)
     document.add_paragraph(run["description"])
     for label, value in (
         ("Result", run["status"]), ("Case", run["case"]), ("Pulumi stack", run["stack"]),
@@ -69,13 +69,13 @@ def write_report(directory, run, *, filename="evidence.docx"):
         add_bookmark(heading, command_numbers[name])
         add_excerpt(document, directory / name)
     if deployment:
-        embed_deployment_input(document, directory / deployment["filename"])
+        embed_deployment_input(document, directory / deployment["filename"], project=project)
     report = directory / filename
     document.save(report)
     return report
 
 
-def embed_deployment_input(document, path):
+def embed_deployment_input(document, path, *, project="OKE"):
     """Add the archived Pulumi input as copyable text, with a link from the summary."""
     contents = path.read_text(encoding="utf-8")
     label = next(paragraph for paragraph in document.paragraphs
@@ -83,7 +83,7 @@ def embed_deployment_input(document, path):
     label.add_run("  ")
     add_reference(label, "View input", 0)
 
-    heading = document.add_heading("OKE deployment input", 1)
+    heading = document.add_heading(f"{project} deployment input", 1)
     heading.paragraph_format.page_break_before = True
     add_bookmark(heading, 0)
     document.add_paragraph(path.name, style="Caption").paragraph_format.keep_with_next = True

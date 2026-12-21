@@ -1,0 +1,14 @@
+postgres:
+  display_name: existing-network-postgres
+  db_version: "16"
+  shape: PostgreSQL.VM.Standard.E5.Flex
+  ocpus: 2
+  memory_gbs: 32
+  admin_username: pgadmin
+  subnet_id: ocid1.subnet.oc1.iad.replace-me
+  nsgs:
+    database:
+      existing_id: ocid1.networksecuritygroup.oc1.iad.replace-me
+  configuration:
+    overrides:
+      log_min_duration_statement: "1000"

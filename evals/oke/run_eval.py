@@ -8,6 +8,7 @@ import fcntl
 from hashlib import sha256
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import shlex
@@ -17,15 +18,19 @@ import subprocess
 import sys
 import tempfile
 
-from bastion import BastionError, api_tunnel
-from report import write_report
+if __package__:
+    from .bastion import BastionError, api_tunnel
+    from .report import write_report
+else:
+    from bastion import BastionError, api_tunnel
+    from report import write_report
 
 HERE = Path(__file__).resolve().parent
 CASE_CATALOG = json.loads((HERE / "cases.json").read_text())
 CASES = {case_id: case for case_id, case in CASE_CATALOG.items() if "runner" not in case}
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 HIDDEN_KEYS = {"node-metadata", "metadata", "extended-metadata", "user-data", "user_data",
-               "token", "access-token", "private-key", "client-secret", "ssh-metadata"}
+               "token", "access-token", "private-key", "client-secret", "ssh-metadata", "password", "credentials"}
 
 
 class Blocked(Exception):
@@ -50,13 +55,13 @@ def save_json(path, value):
 
 
 @contextmanager
-def one_run(path, wait=False):
+def one_run(path, wait=False, *, project="OKE"):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with path.open("a", encoding="utf-8") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         except BlockingIOError as error:
-            raise Blocked(f"Another OKE eval holds the lock at {path}") from error
+            raise Blocked(f"Another {project} eval holds the lock at {path}") from error
         yield
 
 
@@ -68,13 +73,14 @@ class Run:
             "started": now().isoformat(), "checks": [], "commands": [],
         }
 
-    def command(self, label, argv, *, mode="json", log=True, cwd=None, timeout=50):
+    def command(self, label, argv, *, mode="json", log=True, cwd=None, timeout=50, env=None):
         index = len(self.record["commands"]) + 1
         filename = f"{index:02d}-{label}.{'json' if mode == 'json' else 'txt'}"
         output, code = "", 1
         value = None
         try:
-            result = subprocess.run(argv, text=True, capture_output=True, check=False, cwd=cwd, timeout=timeout)
+            result = subprocess.run(argv, text=True, capture_output=True, check=False, cwd=cwd, timeout=timeout,
+                                    env={**os.environ, **env} if env else None)
             code = result.returncode
             if code:
                 # Avoid persisting arbitrary stderr or credential helper output.
@@ -119,12 +125,12 @@ class Run:
         self.check(key, f"Expected {json.dumps(expected, sort_keys=True)}.",
                    f"Observed {json.dumps(actual, sort_keys=True)}.", actual == expected, evidence=evidence)
 
-    def finish(self):
+    def finish(self, *, project="OKE"):
         statuses = {entry["status"] for entry in self.record["checks"]}
         self.record["status"] = "FAIL" if "FAIL" in statuses else ("BLOCKED" if "BLOCKED" in statuses else "PASS")
         self.record["completed"] = now().isoformat()
         save_json(self.directory / "result.json", self.record)
-        write_report(self.directory, self.record)
+        write_report(self.directory, self.record, project=project)
         return self.record["status"]
 
 

@@ -1,0 +1,5 @@
+name: oci-postgres-example
+description: Private OCI Database with PostgreSQL examples
+runtime: python
+backend:
+  url: file://./.state

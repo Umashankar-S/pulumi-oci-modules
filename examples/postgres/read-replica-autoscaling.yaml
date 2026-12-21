@@ -1,0 +1,51 @@
+vcn:
+  cidrs: [10.75.0.0/16]
+  dns_label: pgscale
+  gateways:
+    nat: {enabled: false}
+  subnets:
+    clients:
+      cidr: 10.75.1.0/24
+      dns_label: clients
+      egress_rules:
+        - protocol: "6"
+          destination: 10.75.2.0/24
+          destination_ports: {min: 5432, max: 5432}
+    database:
+      cidr: 10.75.2.0/24
+      dns_label: database
+postgres:
+  display_name: autoscaled-postgres
+  db_version: "16"
+  shape: PostgreSQL.VM.Standard.E5.Flex
+  ocpus: 2
+  memory_gbs: 32
+  admin_username: pgadmin
+  subnet_key: database
+  instance_count: 2
+  reader_endpoint: true
+  nsgs:
+    database:
+      rules:
+        postgres-from-clients:
+          direction: INGRESS
+          protocol: "6"
+          peer: 10.75.1.0/24
+          destination_ports: {min: 5432, max: 5432}
+  iam:
+    mode: managed
+  autoscaling:
+    minimum_count: 1
+    maximum_count: 3
+    metrics:
+      cpu:
+        metric: CPU_UTILIZATION
+        scale_out:
+          threshold: 75
+        scale_in:
+          threshold: 25
+    schedules:
+      weekday-morning:
+        expression: "0 0 9 ? * MON-FRI"
+        timezone: UTC
+        target_capacity: 2

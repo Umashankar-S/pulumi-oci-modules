@@ -29,3 +29,6 @@ Pulumi.*.yaml
 /evals/oke/*-ba1.expected.json
 /evals/oke/fixtures/native-existing-vcn/fixture.yaml
 /evals/oke/fixtures/public-api-clients/clients.yaml
+
+# PostgreSQL acceptance evidence and tenancy-specific inputs
+/evals/postgres/runs/

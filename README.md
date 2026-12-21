@@ -1,6 +1,6 @@
 # Pulumi modules for Oracle Cloud Infrastructure
 
-Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusable Pulumi Python components. Use each module independently or pass Network outputs to Compute and OKE in the same stack.
+Deploy OCI networks, virtual machines, Kubernetes clusters, and managed PostgreSQL database systems with reusable Pulumi Python components. Use each module independently or compose it with Network outputs in the same stack.
 
 ## Modules
 
@@ -9,6 +9,7 @@ Deploy OCI networks, virtual machines, and Kubernetes clusters with three reusab
 | **Network (VCN)** | IPv4 or dual-stack VCNs, subnets, route tables, security lists, and optional gateways. | [Examples](#network-examples) · [Defaults](docs/network.md#what-gets-created) · [Inputs](docs/network.md#configuration-inputs) · [Outputs](docs/network.md#outputs) |
 | **Compute** | On-demand or preemptible VMs on an existing subnet or a new VCN, with optional replicas and data volumes. | [Examples](#compute-examples) · [Defaults](docs/compute.md#what-gets-created) · [Inputs](docs/compute.md#configuration-inputs) · [Outputs](docs/compute.md#outputs) |
 | **OKE** | Managed Kubernetes with Flannel or VCN-native networking, on-demand or preemptible pools, and optional Enhanced add-ons. | [Examples](#oke-examples) · [Defaults](docs/oke.md#what-gets-created) · [Inputs](docs/oke.md#cluster-configuration-inputs) · [Outputs](docs/oke.md#outputs) |
+| **PostgreSQL** | Private managed PostgreSQL with optional backup scheduling, custom database settings, and native read-replica autoscaling. | [Examples](#postgresql-examples) · [Defaults](docs/postgres.md#what-gets-created) · [Inputs](docs/postgres.md#configuration-inputs) · [Outputs](docs/postgres.md#outputs) |
 
 ## Run an example
 
@@ -90,6 +91,24 @@ Edit the copied input for the regional Kubernetes version, available worker shap
 
 For the operator and load balancer sample, follow the [operator and load balancer instructions](docs/oke.md#private-operator-and-load-balancers).
 
+### PostgreSQL examples
+
+Run from [examples/postgres](examples/postgres/).
+
+| Input | Deployment |
+| --- | --- |
+| [private-db.yaml](examples/postgres/private-db.yaml) | One DB node in a new private VCN, with a client NSG rule and daily backups. |
+| [existing-network.yaml](examples/postgres/existing-network.yaml) | One DB node on an existing private subnet and NSG, with a custom database configuration. |
+| [read-replica-autoscaling.yaml](examples/postgres/read-replica-autoscaling.yaml) | Private DB system with a reader endpoint, CPU and scheduled autoscaling policies, and DB-scoped IAM. |
+
+```sh
+pulumi config set compartmentId '<compartment-ocid>'
+pulumi config set inputFile private-db.yaml
+pulumi config set --secret postgresAdminPassword
+```
+
+For the existing-network example, copy the YAML to `existing-network.local.yaml`, fill in `postgres.subnet_id` and `postgres.nsgs.database.existing_id`, and select the copy with `pulumi config set inputFile existing-network.local.yaml`. The SQL client needs a private path and TCP 5432 access to the DB. See [PostgreSQL deployment and settings](docs/postgres.md).
+
 ### Preview and apply
 
 ```sh
@@ -105,3 +124,4 @@ Review the preview before applying. Use the same backend and stack for future up
 - [Use the combined Pulumi project](docs/deployment.md) for Network, Compute, and OKE in one stack.
 - [Install into your own Python project](pre-requisties.md#install-into-your-own-project) from Git or a local checkout.
 - [OKE acceptance evals](evals/oke/README.md) cover the live validation scenarios and evidence requirements.
+- [PostgreSQL acceptance evals](evals/postgres/README.md) cover private connectivity, scheduled replica scaling, and OCI IAM checks.
