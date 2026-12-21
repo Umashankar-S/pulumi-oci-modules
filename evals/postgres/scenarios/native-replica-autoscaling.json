@@ -1,0 +1,24 @@
+{
+  "db_version": "16",
+  "shape": "PostgreSQL.VM.Standard.E5.Flex",
+  "reader_endpoint": true,
+  "iam_mode": "managed",
+  "client_cidr": "10.75.1.0/24",
+  "subnet_cidr": "10.75.2.0/24",
+  "minimum_count": 1,
+  "maximum_count": 3,
+  "policies": {
+    "cpu": {
+      "policy-type": "THRESHOLD", "is-enabled": true,
+      "metric": {"name": "CPU_UTILIZATION", "source": "PREDEFINED"},
+      "rules": {
+        "SCALE_OUT": {"operator": "GTE", "threshold": 75, "adjustment-count": 1, "evaluation-window-in-seconds": 300, "cool-down-in-seconds": 600},
+        "SCALE_IN": {"operator": "LTE", "threshold": 25, "adjustment-count": 1, "evaluation-window-in-seconds": 300, "cool-down-in-seconds": 600}
+      }
+    },
+    "weekday-morning": {
+      "policy-type": "SCHEDULED", "is-enabled": true, "target-capacity": 2,
+      "execution-schedule": {"expression": "0 0 9 ? * MON-FRI", "timezone": "UTC"}
+    }
+  }
+}

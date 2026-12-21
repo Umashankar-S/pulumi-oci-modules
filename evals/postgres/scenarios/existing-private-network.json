@@ -1,0 +1,9 @@
+{
+  "db_version": "16",
+  "shape": "PostgreSQL.VM.Standard.E5.Flex",
+  "instance_count": 1,
+  "reader_endpoint": false,
+  "subnet_id": "ocid1.subnet.oc1.iad.replace-me",
+  "nsg_id": "ocid1.networksecuritygroup.oc1.iad.replace-me",
+  "log_min_duration_statement_ms": "1000"
+}

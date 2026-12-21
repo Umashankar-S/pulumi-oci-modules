@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pulumi-oci-modules"
-version = "0.1.1"
-description = "Reusable Pulumi Python components for OCI Network, Compute, and OKE"
-readme = {text = "Pulumi Python components for OCI Network, Compute, and Oracle Kubernetes Engine.", content-type = "text/plain"}
+version = "0.1.2"
+description = "Reusable Pulumi Python components for OCI Network, Compute, OKE, and PostgreSQL"
+readme = "README.md"
+license = "UPL-1.0"
+license-files = ["LICENSE.txt"]
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 

@@ -1,0 +1,17 @@
+{
+  "new-private-db": {
+    "description": "A new private VCN hosts a single PostgreSQL node with a managed DB ingress NSG and daily backups.",
+    "prerequisites": ["Approved deployment of private-db.yaml", "A client with a private path to the database and a libpq password file"],
+    "pass_criteria": ["OCI confirms the DB version, shape, private subnet, NSG attachment, TCP 5432 allowlist, and backup policy", "An authenticated TLS query reaches the primary"]
+  },
+  "existing-private-network": {
+    "description": "A PostgreSQL system attaches to an existing private subnet and NSG and uses a custom database configuration.",
+    "prerequisites": ["Approved deployment of existing-network.yaml", "Pre-deployment OCI snapshots of the subnet, route table, security lists and NSG rules", "A client with private PostgreSQL connectivity"],
+    "pass_criteria": ["OCI confirms subnet and NSG attachment and the baseline network state is preserved", "An authenticated TLS query reaches the primary and observes the custom variable"]
+  },
+  "native-replica-autoscaling": {
+    "description": "OCI provisions a reader endpoint and manages the number of PostgreSQL read replicas through a native policy.",
+    "prerequisites": ["Approved deployment of read-replica-autoscaling.yaml", "A client that can reach the private primary and reader endpoints", "A scale-out work request and an observed pre-scaling replica count"],
+    "pass_criteria": ["OCI confirms the reader endpoint, replica bounds, configured policies, and DB-scoped IAM", "Authenticated TLS queries reach the primary and a read replica", "A successful OCI autoscale work request adds a replica within bounds", "A refreshed Pulumi preview has no changes after scaling"]
+  }
+}
