@@ -1,5 +1,5 @@
 name: oci-full-stack-example
-description: Deploy a shared VCN, a private VM, and a private Flannel OKE cluster
+description: Deploy a shared VCN, a private VM, a private Flannel OKE cluster, and private PostgreSQL
 runtime: python
 backend:
   url: file://./.state

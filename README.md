@@ -13,30 +13,33 @@ Deploy OCI networks, virtual machines, Kubernetes clusters, and managed PostgreS
 
 ## Run an example
 
-Follow the [deployment prerequisites](pre-requisties.md) in order to prepare the example project, install the package, choose a backend, initialize the stack, and configure OCI access. If you have no checkout, use the [new-directory setup](pre-requisties.md#start-in-a-new-directory) in step 2.
+Follow the [deployment prerequisites](pre-requisites.md) in order to prepare the example project, install the package, choose a backend, initialize the stack, and configure OCI access. If you have no checkout, use the [new-directory setup](pre-requisites.md#start-in-a-new-directory) in step 2.
 
-For remote state, follow the [OCI Object Storage credentials and backend setup](pre-requisties.md#oci-object-storage) before initializing the stack.
+For remote state, follow the [OCI Object Storage credentials and backend setup](pre-requisites.md#oci-object-storage) before initializing the stack.
 
 Stay in the directory containing `Pulumi.yaml` with the stack selected. Choose an input below and set any module-specific configuration. Use a fresh stack when trying a different topology.
 
 ### Full-stack example
 
-Run from [examples/full-stack](examples/full-stack/). This example creates one VCN, a private Linux VM, and a Basic Flannel OKE cluster with one managed worker pool. The VM uses the `app` subnet. OKE receives the same VCN ID and the private `api` and `workers` subnet IDs from the Network component.
+Run from [examples/full-stack](examples/full-stack/). One `pulumi up` creates a shared VCN, a private Linux VM, an Enhanced Flannel OKE cluster with one managed worker pool, and a private OCI Database with PostgreSQL system. OKE uses the `api` and `workers` subnets. The VM uses `app`, and PostgreSQL uses `database` in the same VCN.
 
 | Input | What to configure |
 | --- | --- |
-| [network.yaml](examples/full-stack/network.yaml) | VCN and three subnet CIDRs, plus the app subnet's TCP 6443 egress to the private API. |
+| [network.yaml](examples/full-stack/network.yaml) | VCN and four private subnet CIDRs. The app subnet allows TCP 6443 to the private API and TCP 5432 to the database subnet. |
 | [compute.yaml](examples/full-stack/compute.yaml) | VM shape, sizing, and the subnet key defined in `network.yaml`. |
 | [flannel.yaml](examples/full-stack/flannel.yaml) | A supported regional Kubernetes patch, worker shape, and the app subnet CIDR in the API allowlist. |
+| [postgres.yaml](examples/full-stack/postgres.yaml) | PostgreSQL version, DB shape, private subnet key, daily backups, and an NSG allowing TCP 5432 from the app subnet. |
 
 ```sh
 pulumi config set sshPublicKey "$(cat "$HOME/.ssh/id_ed25519.pub")"
 pulumi config set networkInputFile network.yaml
 pulumi config set computeInputFile compute.yaml
 pulumi config set okeInputFile flannel.yaml
+pulumi config set postgresInputFile postgres.yaml
+pulumi config set --secret postgresAdminPassword
 ```
 
-The example uses an Oracle Services Network gateway for private access to OCI services. Use an approved private network path and SSH ingress rule to log in to the VM. The preview should show a single VCN with three subnets, one standalone VM, one OKE cluster, and one managed node pool.
+Set the database secret before previewing, including when upgrading an existing full-stack project. Confirm availability of the selected Kubernetes patch, VM shapes, DB version, and DB shape in your region. The example uses an Oracle Services Network gateway for private access to OCI services. Use an approved private network path and SSH ingress rule to log in to the VM. After deployment, `pulumi stack output postgres --json` shows the DB system ID and connection details.
 
 ### Network examples
 
@@ -122,6 +125,6 @@ Review the preview before applying. Use the same backend and stack for future up
 ## Additional documentation
 
 - [Use the combined Pulumi project](docs/deployment.md) for Network, Compute, and OKE in one stack.
-- [Install into your own Python project](pre-requisties.md#install-into-your-own-project) from Git or a local checkout.
+- [Install into your own Python project](pre-requisites.md#install-into-your-own-project) from Git or a local checkout.
 - [OKE acceptance evals](evals/oke/README.md) cover the live validation scenarios and evidence requirements.
 - [PostgreSQL acceptance evals](evals/postgres/README.md) cover private connectivity, scheduled replica scaling, and OCI IAM checks.

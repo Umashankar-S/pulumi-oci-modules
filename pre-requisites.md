@@ -1,6 +1,6 @@
 # Prerequisites for Pulumi OCI deployments
 
-Use this guide with the [Network, Compute, and OKE examples](README.md#run-an-example). Package source and state backend are independent choices.
+Use this guide with the [Network, Compute, OKE, PostgreSQL, and full-stack examples](README.md#run-an-example). Package source and state backend are independent choices.
 
 ## 1. Install the tools
 
@@ -15,7 +15,7 @@ Choose one starting point. Both paths put you in the directory containing `Pulum
 Run from the checkout root. Leave `MODULE_SOURCE` unset to use that checkout, or set it to a pinned Git URL or the absolute path to another checkout.
 
 ```sh
-module=network  # Set to network, compute, oke, or full-stack.
+module=network  # Set to network, compute, oke, postgres, or full-stack.
 checkout_package="$PWD/oci-modules"
 cd "examples/$module"
 ```
@@ -24,7 +24,7 @@ Skip to [Install the selected package](#install-the-selected-package).
 
 ### Start in a new directory
 
-Run from the new directory where you want to initialize the stack. This first block fetches the project and input files, which pip does not install. Set `module` to `network`, `compute`, `oke`, or `full-stack`. Use a published revision containing the chosen example for both the project files and the package. For a private repository, authenticate to Git before fetching.
+Run from the new directory where you want to initialize the stack. This first block fetches the project and input files, which pip does not install. Set `module` to `network`, `compute`, `oke`, `postgres`, or `full-stack`. Use a published revision containing the chosen example for both the project files and the package. For a private repository, authenticate to Git before fetching.
 
 ```sh
 repo='https://github.com/Umashankar-S/pulumi-oci-modules.git'
@@ -77,6 +77,7 @@ Choose a subscribed OCI region and collect the compartment OCID. Confirm the dep
 | [Network](README.md#network-examples) | VCN and subnet CIDRs. Check for overlap with networks you plan to connect. Gather any gateway, route table, or security list OCIDs the input references. |
 | [Compute](README.md#compute-examples) | An existing subnet OCID or new VCN and subnet CIDRs, an available VM shape and image, and a Linux SSH public key. |
 | [OKE](README.md#oke-examples) | A supported regional Kubernetes patch and worker shape, approved client CIDRs, and a reachable private API path if using private access. Gather VCN and role subnet OCIDs for existing-network configurations. |
+| [PostgreSQL](README.md#postgresql-examples) | A supported regional DB version and shape, capacity in a private IPv4 subnet, and a database administrator password to store as a Pulumi secret. |
 
 Pass only the public `.pub` key to the Compute example. OKE can use `sshPublicKeys` when worker or operator SSH access is needed.
 

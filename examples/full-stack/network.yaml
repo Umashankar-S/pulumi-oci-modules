@@ -19,3 +19,9 @@ vcn:
         - protocol: "6"
           destination: 10.66.0.0/24
           destination_ports: {min: 6443, max: 6443}
+        - protocol: "6"
+          destination: 10.66.3.0/24
+          destination_ports: {min: 5432, max: 5432}
+    database:
+      cidr: 10.66.3.0/24
+      type: private

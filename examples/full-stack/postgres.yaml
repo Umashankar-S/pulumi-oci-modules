@@ -1,0 +1,18 @@
+postgres:
+  display_name: full-stack-postgres
+  db_version: "16"
+  shape: PostgreSQL.VM.Standard.E5.Flex.2.32GB
+  admin_username: pgadmin
+  subnet_key: database
+  nsgs:
+    database:
+      rules:
+        postgres-from-app:
+          direction: INGRESS
+          protocol: "6"
+          peer: 10.66.2.0/24
+          destination_ports: {min: 5432, max: 5432}
+  backup:
+    kind: DAILY
+    backup_start: "04:00"
+    retention_days: 7

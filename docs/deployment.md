@@ -76,11 +76,11 @@ Use a registry reachable from the worker subnet. For example, use regional OCIR 
 
 ## Preview the example
 
-Use the [shared prerequisites](../pre-requisties.md) for OCI access and backend setup. Create the combined project's configured environment from `oci-modules` with `python3.12 -m venv venv` and `venv/bin/python -m pip install -r requirements.txt`. Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered. Choose the backend and initialize or select the stack before configuring OCI.
+Use the [shared prerequisites](../pre-requisites.md) for OCI access and backend setup. Create the combined project's configured environment from `oci-modules` with `python3.12 -m venv venv` and `venv/bin/python -m pip install -r requirements.txt`. Select a region and compartment where your OCI identity can list networking and Compute resources and where the required shape is offered. Choose the backend and initialize or select the stack before configuring OCI.
 
 ### Select a backend for the combined project
 
-Set up the backend using the [shared state instructions](../pre-requisties.md#4-select-a-pulumi-state-backend). For local state with this combined project, use `pulumi login --local` before initializing the stack. For Object Storage, use `PULUMI_BACKEND_URL` with your bucket URL and select the configured AWS profile.
+Set up the backend using the [shared state instructions](../pre-requisites.md#4-select-a-pulumi-state-backend). For local state with this combined project, use `pulumi login --local` before initializing the stack. For Object Storage, use `PULUMI_BACKEND_URL` with your bucket URL and select the configured AWS profile.
 
 ### Configure the stack and preview
 

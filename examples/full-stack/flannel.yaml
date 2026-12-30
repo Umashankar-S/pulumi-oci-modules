@@ -1,6 +1,6 @@
 # To select Object Storage state, use the commented URL in Pulumi.yaml.
 cluster_name: full-stack-flannel
-cluster_type: BASIC_CLUSTER
+cluster_type: ENHANCED_CLUSTER
 kubernetes_version: v1.36.1
 cni: FLANNEL_OVERLAY
 network:
@@ -11,6 +11,6 @@ api:
 node_pools:
   system:
     size: 1
-    shape: VM.Standard.E4.Flex
+    shape: VM.Standard.E6.Flex
     ocpus: 2
     memory_in_gbs: 16

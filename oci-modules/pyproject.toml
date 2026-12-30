@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pulumi-oci-modules"
-version = "0.1.2"
+version = "0.1.3"
 description = "Reusable Pulumi Python components for OCI Network, Compute, OKE, and PostgreSQL"
 readme = "README.md"
 license = "UPL-1.0"

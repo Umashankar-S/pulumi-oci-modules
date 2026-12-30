@@ -10,7 +10,7 @@ The default deployment creates one protected DB system with one primary node and
 
 ## Run an example
 
-From [examples/postgres](../examples/postgres/), follow the [deployment prerequisites](../pre-requisties.md) for installing the package, setting up the backend, and configuring OCI authentication. Choose an OCI region and compartment with PostgreSQL service access, an available database version and shape, and sufficient node and subnet capacity.
+From [examples/postgres](../examples/postgres/), follow the [deployment prerequisites](../pre-requisites.md) for installing the package, setting up the backend, and configuring OCI authentication. Choose an OCI region and compartment with PostgreSQL service access, an available database version and shape, and sufficient node and subnet capacity.
 
 | Input | Resources |
 | --- | --- |
